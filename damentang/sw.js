@@ -1,11 +1,13 @@
 // The classic edition owns its own service worker and caches under ./old/.
-const CACHE = 'dmt-ferry-2.2.0';
+const CACHE = 'dmt-ferry-2.3.0';
 const ROOT = new URL(self.registration.scope);
 const paths = [
   'index.html','manifest.json','ferry/boat.svg','ferry/child-ticket.svg','fonts/title.woff2',
-  'ferry/style.css?v=2.2.0','ferry/main.js?v=2.2.0','ferry/story.js?v=2.2.0','ferry/soundscape.js?v=2.2.0',
-  'ferry/sound/cues.js?v=2.2.0','art/objects.webp',
+  'ferry/style.css?v=2.3.0','ferry/main.js?v=2.3.0','ferry/story.js?v=2.3.0','ferry/soundscape.js?v=2.3.0',
+  'ferry/sound/cues.js?v=2.3.0','art/objects.webp',
   ...['key','pier','pierafter','moored','booth','boothafter','crossing'].map(name=>'art/rain/'+name+'.webp'),
+  'ferry/hall.css?v=2.3.0','ferry/hall.js?v=2.3.0','ferry/hall-story.js?v=2.3.0',
+  ...['hall','hallclear','theatre','theatreopen','archive','archiveopen','items','marks','keeper','vacant','home'].map(name=>'art/hall/'+name+'.webp'),
   ...['actions','shore','shelter'].map(name=>'ferry/sound/'+name+'.mp3')
 ];
 const files = new Set(paths.map(path=>new URL(path,ROOT).href));

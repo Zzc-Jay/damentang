@@ -1,5 +1,6 @@
-import {Soundscape} from './soundscape.js?v=2.2.0'
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.2.0'
+import {createHall} from './hall.js?v=2.3.0'
+import {Soundscape} from './soundscape.js?v=2.3.0'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.3.0'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -81,6 +82,13 @@ function modal(title,tag='大门塘　/　借名',type='',required=false){
   panel.scrollTop=0
 }
 function close(){if(panel.open)panel.close()}
+const hall=createHall({
+  $,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,
+  first:()=>s,selectFirst:()=>{cover();start()},restartFirst:restart,
+  forgetHeld:()=>{held=''},hold:id=>{held=id;goal()},held:()=>held
+})
+const itemName=id=>hall.active()?hall.item(id):objects[id][1]
+const locationName=()=>hall.active()?hall.label():scenes[s.place].name
 function para(t,cls=''){copy.append(node('p',t,cls))}
 function act(label,fn=close,id='',cls='primary'){
   actions.append(button(label,fn,cls,id))
@@ -118,9 +126,15 @@ function cover(){
   sound.stop()
   $('game').hidden=true
   $('cover').hidden=false
-  $('play').querySelector('span').textContent=!s?'开始游戏':s.reply?'重温章末':'继续游戏'
-  $('restart').hidden=!s
-  $('where').textContent=s?(s.reply?'第一章已完 · '+endText[s.reply][0]:s.intro<3?'序章 · 雨夜来信':scenes[s.place].name+($('unsaved').hidden?' · 已自动保存':'')):''
+  const second=hall.active()
+  $('cover').classList.toggle('second',second)
+  $('painting').src=second?'art/hall/vacant.webp':'art/rain/key.webp'
+  $('episode').textContent=second?'第二章　祠堂里的空椅':'第一章　末班渡'
+  $('question').textContent=second?'三把空椅，为什么只摆两碗饭？':'两张船票，怎么只上来一个人？'
+  $('play').querySelector('span').textContent=second?(hall.complete()?'重温章末':'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
+  $('restart').hidden=second||!s
+  const suffix=$('unsaved').hidden?' · 已自动保存':''
+  $('where').textContent=second?hall.title()+suffix:s?(s.reply?'第一章已完 · '+endText[s.reply][0]:s.intro<3?'序章 · 雨夜来信':scenes[s.place].name+suffix):''
 }
 function start(){
   sound.init()
@@ -131,17 +145,18 @@ function start(){
 }
 function restart(){
   modal('要从这一夜重新开始吗？','第一章　/　末班渡')
-  para('此操作会替换重制版的进度。旧版存档会保留。')
+  para('此操作只替换第一章进度。第二章与旧版存档都会保留。')
   act('取消',close,'cancel','')
-  act('重新开始',()=>{held='';s=defaults();save();cover();start()},'confirm')
+  act('重新开始',()=>{hall.deactivate();held='';s=defaults();save();cover();start()},'confirm')
 }
-$('play').onclick=start
+$('play').onclick=()=>hall.active()?hall.resume():s?.reply?hall.next():start()
+$('chapters').onclick=hall.chapters
 $('restart').onclick=restart
 $('help').onclick=()=>{
-  modal('玩法说明','第一章　/　末班渡')
+  modal('玩法说明','大门塘　/　借名')
   para('点画里的东西拾取或调查。点下方物件拿起它，再点场景使用，或点另一件物品尝试组合。再点手中物件可细看。')
   para('「标记」显示位置，「环顾四周」列出可点的事物。线索会写进手记，卡住时可逐步查看提示。键盘可用 Tab、回车和 Esc。')
-  para('本次开放第一章，进度自动保存在此浏览器。旧版保留完整剧情和原存档。')
+  para('第二章可通过「换景」穿过天井。到标题点「选章」可单独体验或重玩。进度分章自动保存在此浏览器，旧版保留原存档。')
   act('知道了')
 }
 function volume(back=false){
@@ -160,7 +175,7 @@ function volume(back=false){
     line.append(caption,v,value);copy.append(line)
   }
   if(!back){
-    sound.room('shore')
+    sound.room(hall.active()?'shelter':'shore')
     panel.addEventListener('close',()=>{if(!$('cover').hidden)return;sound.stop()},{once:true})
   }
   act('试听操作音',()=>{
@@ -174,8 +189,8 @@ function volume(back=false){
 }
 document.querySelector('[data-sound]').onclick=()=>volume()
 function menu(){
-  modal('暂停片刻','第一章　/　末班渡')
-  para(save()?'进度已保存在当前浏览器。':'本次无法写入存档。')
+  modal('暂停片刻',hall.active()?'第二章　/　祠堂里的空椅':'第一章　/　末班渡')
+  para((hall.active()?hall.save():save())?'进度已保存在当前浏览器。':'本次无法写入存档。')
   act('继续探索',close)
   act('声音设置',()=>volume(true),'volume','')
   act('回到标题',cover,'home','')
@@ -212,7 +227,7 @@ function step(){
   return 'radio'
 }
 function goal(){
-  $('goal').textContent=held?'手持 · '+objects[held][1]+'　选择使用位置':zoom?'左右滑动查看场景':steps[step()][0]
+  $('goal').textContent=held?'手持 · '+itemName(held)+'　选择使用位置':zoom?'左右滑动查看场景':hall.active()?hall.goal():steps[step()][0]
   $('put').hidden=!held
   for(const b of $('bag').children)b.setAttribute('aria-pressed',String(b.dataset.item===held))
 }
@@ -250,6 +265,7 @@ function select(id){
   }
 }
 function available(){
+  if(hall.active())return hall.available()
   return scenes[s.place].zones.filter(([id])=>{
     if(id==='paper')return !s.boat
     if(id==='rack')return !s.tickets
@@ -277,7 +293,11 @@ $('see').onclick=()=>{
   write(prefKey,opts)
 }
 function render(){
-  updatePainting()
+  const second=hall.active()
+  const src=second?hall.scene():updatePainting()
+  if($('scene').getAttribute('src')!==src)$('scene').src=src
+  $('game').style.setProperty('--scene','url(../'+src+')')
+  $('scene').alt=locationName()+'。可调查'+available().map(z=>z[1]).join('、')+'。'
   $('zones').replaceChildren()
   for(const [id,label,x,y,w,h] of available()){
     const b=button('',()=>visit(id),'spot')
@@ -288,14 +308,14 @@ function render(){
     b.append(node('i'))
     $('zones').append(b)
   }
-  $('walk').hidden=!s.door
-  $('walk').textContent=s.place==='pier'?'进票房 →':'← 回渡口'
+  $('walk').hidden=!second&&!s.door
+  $('walk').textContent=second?'换景 →':s.place==='pier'?'进票房 →':'← 回渡口'
   $('bag').replaceChildren()
-  for(const id of inventory()){
-    const b=button('',()=>select(id),'item')
+  for(const id of second?hall.inventory():inventory()){
+    const b=button('',()=>second?hall.select(id):select(id),'item')
     b.dataset.item=id
-    b.setAttribute('aria-label',objects[id][1])
-    b.append(sprite(id),node('span',objects[id][1],'item-name'))
+    b.setAttribute('aria-label',itemName(id))
+    b.append(second?hall.icon(id):sprite(id),node('span',itemName(id),'item-name'))
     $('bag').append(b)
   }
   goal();marks()
@@ -319,9 +339,6 @@ function updatePainting(){
   overlays.replaceChildren()
   // Opening the booth brings the ferry seen through its window to the jetty.
   const frame=s.place==='pier'&&s.door?'moored':s.place
-  const src='art/rain/'+frame+'.webp'
-  if($('scene').getAttribute('src')!==src)$('scene').src=src
-  $('game').style.setProperty('--scene','url(../'+src+')')
   for(const [flag,clipPath] of Object.entries(cutouts[frame]||{})){
     if(!s[flag])continue
     const patch=node('div')
@@ -329,30 +346,34 @@ function updatePainting(){
     patch.style.backgroundImage='url("art/rain/'+frame+'after.webp")'
     overlays.append(patch)
   }
-  $('scene').alt=scenes[s.place].name+'。可调查'+available().map(z=>z[1]).join('、')+'。'
   $('memory').textContent=s.heard?'篷里的人，知道我的名字。':s.place==='pier'?
     (s.door?'船靠在栈桥边，缆绳打了死结。':s.boat?'纸船离了水，涟漪却没有散。':'最后一班渡船，停了二十年。'):
     (s.rub===7?'上船两个孩子，下船怎么只有一个？':'窗外那条船，什么时候靠的岸？')
+  return 'art/rain/'+frame+'.webp'
 }
 function explore(place=s.place){
   close()
-  s.place=place;held=''
+  const second=hall.active()
+  if(second)hall.move(place)
+  else s.place=place
+  held=''
   $('cover').hidden=true
   $('game').hidden=false
-  const loc=scenes[place]
-  $('location').textContent=loc.name
+  $('game').classList.toggle('second',second)
+  $('location').textContent=locationName()
   $('scene').onerror=()=>toast('图片未加载，可用环顾四周继续')
   $('scene').fetchPriority='auto'
   $('world').classList.remove('arrival')
   void $('world').offsetWidth
   $('world').classList.add('arrival')
-  toggleZoom(false);changed()
+  toggleZoom(false)
+  if(second){hall.save();render()}else changed()
   $('location').focus({preventScroll:true})
-  sound.room(place==='pier'?'shore':'shelter')
+  sound.room(place==='pier'||place==='theatre'?'shore':'shelter')
 }
-$('walk').onclick=()=>explore(s.place==='pier'?'booth':'pier')
+$('walk').onclick=()=>hall.active()?hall.travel():explore(s.place==='pier'?'booth':'pier')
 $('around').onclick=()=>{
-  modal('环顾四周',held?'手持　/　'+objects[held][1]:scenes[s.place].name)
+  modal('环顾四周',held?'手持　/　'+itemName(held):locationName())
   const list=node('div','','grid')
   for(const [id,label] of available()){
     const b=button(label,()=>{close();visit(id)})
@@ -360,10 +381,11 @@ $('around').onclick=()=>{
     list.append(b)
   }
   copy.append(list)
-  if(s.door)act($('walk').textContent,()=>explore(s.place==='pier'?'booth':'pier'),'transfer')
+  if(!$('walk').hidden)act($('walk').textContent,$('walk').onclick,'transfer')
 }
 
 function visit(id){
+  if(hall.active())return hall.visit(id)
   if(held){
     if(held==='tool'&&id==='paper'){
       s.boat=true;changed();sound.play('water')
@@ -393,7 +415,7 @@ function visit(id){
       return info('还差一点','一尺长的绳子够不着纸船，光秃秃的竹竿又会把它推远。把两件都收起来，绑在一起试试。')
     }
     if(held!==id){
-      toast('这里用不上'+objects[held][1]+'，可先放下')
+      toast('这里用不上'+itemName(held)+'，可先放下')
       return
     }
   }
@@ -578,9 +600,10 @@ function ending(replay=true){
   const [title,text]=endText[s.reply]
   modal(title,'第一章　/　末班渡 · 完','crossing',true)
   para(text)
-  para('第一章试玩到此结束。'+($('unsaved').hidden?'你的回答和证据已保留。':'')+'\n下一章　祠堂里的空椅','muted')
+  para(($('unsaved').hidden?'你的回答和证据已保留。':'')+'\n第二章　祠堂里的空椅','muted')
   act('查看手记',()=>notes(true),'read','')
-  act('回到标题',cover,'finish')
+  act('回到标题',cover,'finish','')
+  act('进入第二章',hall.next,'next-chapter')
 }
 function notes(finished=false){
   modal('随身手记','杨梅坑　/　七月十七','',finished)
@@ -600,8 +623,9 @@ function notes(finished=false){
   }
   act(finished?'回到章末':'收起手记',finished?()=>ending(false):close,'fold-notes')
 }
-$('notes').onclick=()=>{sound.play('paper',{gain:.8});notes()}
+$('notes').onclick=()=>{sound.play('paper',{gain:.8});hall.active()?hall.notes():notes()}
 $('tips').onclick=()=>{
+  if(hall.active())return hall.hint()
   const [target,tip,solution]=steps[step()]
   modal(target,'纸条　/　当前线索')
   para(tip)
