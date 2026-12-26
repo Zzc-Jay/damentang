@@ -1,13 +1,14 @@
 // The classic edition owns its own service worker and caches under ./old/.
-const CACHE = 'dmt-ferry-2.3.2';
+const CACHE = 'dmt-ferry-2.4.0';
 const ROOT = new URL(self.registration.scope);
 const paths = [
   'index.html','manifest.json','ferry/boat.svg','ferry/child-ticket.svg','fonts/title.woff2',
-  'ferry/style.css?v=2.3.2','ferry/main.js?v=2.3.2','ferry/story.js?v=2.3.2','ferry/soundscape.js?v=2.3.2',
-  'ferry/sound/cues.js?v=2.3.2','art/objects.webp',
+  'ferry/style.css?v=2.4.0','ferry/main.js?v=2.4.0','ferry/story.js?v=2.4.0','ferry/soundscape.js?v=2.4.0',
+  'ferry/sound/cues.js?v=2.4.0','art/objects.webp',
   ...['key','pier','pierafter','moored','booth','boothafter','name','knock','binding','finds','memory','night','traces'].map(name=>'art/reed/'+name+'.webp'),
-  'ferry/hall.css?v=2.3.2','ferry/hall.js?v=2.3.2','ferry/hall-story.js?v=2.3.2',
-  'ferry/materials.css?v=2.3.2',
+  'ferry/hall.css?v=2.4.0','ferry/hall.js?v=2.4.0','ferry/hall-story.js?v=2.4.0',
+  'ferry/materials.css?v=2.4.0','ferry/silt.css?v=2.4.0','ferry/silt.js?v=2.4.0','ferry/silt-story.js?v=2.4.0',
+  ...['loft','lane','winch','loftday','laneday','winchday','opened','lost','ebbed','rigged','items','window','below','instrument','voices','hem','paper'].map(name=>'art/silt/'+name+'.webp'),
   ...['items','marks','keeper','home'].map(name=>'art/hall/'+name+'.webp'),
   ...['hall','hallclear','theatre','theatreopen','archive','archiveopen','material','keepsake','offerings','sound','folio','testimony','vacant'].map(name=>'art/mineral/'+name+'.webp'),
   ...['actions','shore','shelter'].map(name=>'ferry/sound/'+name+'.mp3')

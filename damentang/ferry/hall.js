@@ -1,4 +1,4 @@
-import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.3.2'
+import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.4.0'
 
 const slot='dmt_ferry_hall_2'
 const chapter='第二章　/　祠堂里的空椅'
@@ -164,14 +164,16 @@ export function createHall(ui){
       if(h)resume()
       else next()
     })
+    ui.third.entry(entry)
     copy.append(list)
-    para('两章分别存档。第二章可直接体验，也可以接续第一章的回答和证据。','muted')
+    para('各章独立存档。可直接试玩，也可接续上一章的决定。','muted')
+    if(ui.third.started())act('重玩第三章',ui.third.replace,'reset-three','')
     if(h)act('重玩第二章',()=>replacement(),'reset-two','')
     if(s)act('重玩第一章',ui.restartFirst,'reset-one','')
   }
   function replacement(){
     modal('重新走进祠堂？',chapter)
-    para('确认进入后会替换第二章的进度。第一章和旧版的存档都会保留。')
+    para('确认进入后会替换第二章的进度。其他章节和旧版的存档都会保留。')
     act('取消',close,'cancel','')
     chooseRoute()
   }
@@ -199,6 +201,7 @@ export function createHall(ui){
     resume()
   }
   function resume(){
+    ui.third.deactivate()
     h.active=true
     save()
     sound.init()
@@ -572,9 +575,10 @@ export function createHall(ui){
     para(h.decision==='paper'?'我把谱页贴在胸口。船一动，纸里面也有颗心，紧跟着我跳了一下。':'我把纸压在椅上。走到门口，身后有人欠了欠身，说了句“坐得下”。')
     para(h.confronted?'隔着水，姑母最后喊了一句，“阿禾，那枚指印，别让你爷爷看见！”':'从船上望回去，姑母把两只碗叠起来，端进了里屋。')
     para('老屋只剩二楼还露在水上。两条小裙子晾在窗前，一条还在滴水。\n\n窗里，爷爷抬起了晒衣竿。\n\n“回来得正好。你帮我看看，哪条是你的？”')
-    para('下一章　水下的家　·　尚未开放','muted')
+    para('下一章　水下的家','muted')
     act('回看证据',()=>notes(true),'read','')
-    act('回到标题',cover,'finish')
+    act('回到标题',cover,'finish','')
+    act('进入第三章',ui.third.next,'next-third')
   }
   function notes(finished=false){
     modal('祠堂手记','第二章　/　七月十七','',finished)
@@ -597,6 +601,8 @@ export function createHall(ui){
     act(finished?'回到章末':'收起手记',finished?()=>finale(false):close,'fold-notes')
   }
   return {active,save,next,resume,chapters,travel,visit,hint,notes,select,inventory,available,icon,scene,
+    art:'art/mineral/vacant.webp',chapter:'第二章　祠堂里的空椅',question:'三把空椅，为什么只摆两碗饭？',
+    completedState:()=>h?.decision?h:null,
     deactivate(){if(h){h.active=false;save()}},
     place:()=>h.place,
     move(id){h.place=id},

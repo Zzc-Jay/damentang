@@ -1,6 +1,7 @@
-import {createHall} from './hall.js?v=2.3.2'
-import {Soundscape} from './soundscape.js?v=2.3.2'
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.3.2'
+import {createSilt} from './silt.js?v=2.4.0'
+import {createHall} from './hall.js?v=2.4.0'
+import {Soundscape} from './soundscape.js?v=2.4.0'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.4.0'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -88,13 +89,16 @@ function plate(id,parent=copy){
   art.setAttribute('aria-hidden','true')
   parent.append(art)
 }
-const hall=createHall({
+const shared={
   $,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,plate,
-  first:()=>s,selectFirst:()=>{cover();start()},restartFirst:restart,
+  first:()=>s,selectFirst:()=>{silt.deactivate();cover();start()},restartFirst:restart,
   forgetHeld:()=>{held=''},hold:id=>{held=id;goal()},held:()=>held
-})
-const itemName=id=>hall.active()?hall.item(id):objects[id][1]
-const locationName=()=>hall.active()?hall.label():scenes[s.place].name
+}
+const silt=createSilt({...shared,prior:()=>hall.completedState()})
+const hall=createHall({...shared,third:silt})
+const current=()=>silt.active()?silt:hall.active()?hall:null
+const itemName=id=>current()?.item(id)??objects[id][1]
+const locationName=()=>current()?.label()??scenes[s.place].name
 function para(t,cls=''){copy.append(node('p',t,cls))}
 function act(label,fn=close,id='',cls='primary'){
   actions.append(button(label,fn,cls,id))
@@ -139,15 +143,16 @@ function cover(){
   sound.stop()
   $('game').hidden=true
   $('cover').hidden=false
-  const second=hall.active()
-  $('cover').classList.toggle('second',second)
-  $('painting').src=second?'art/mineral/vacant.webp':'art/reed/key.webp'
-  $('episode').textContent=second?'第二章　祠堂里的空椅':'第一章　末班渡'
-  $('question').textContent=second?'三把空椅，为什么只摆两碗饭？':'两张船票，怎么只上来一个人？'
-  $('play').querySelector('span').textContent=second?(hall.complete()?'重温章末':'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
-  $('restart').hidden=second||!s
+  const part=current()
+  $('cover').classList.toggle('second',!!part)
+  $('cover').classList.toggle('third',part===silt)
+  $('painting').src=part?.art||'art/reed/key.webp'
+  $('episode').textContent=part?.chapter||'第一章　末班渡'
+  $('question').textContent=part?.question||'两张船票，怎么只上来一个人？'
+  $('play').querySelector('span').textContent=part?(part.complete()?'重温章末':'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
+  $('restart').hidden=!!part||!s
   const suffix=$('unsaved').hidden?' · 已自动保存':''
-  $('where').textContent=second?hall.title()+suffix:s?(s.reply?'第一章已完 · '+endText[s.reply][0]:s.intro<3?'序章 · 雨夜来信':scenes[s.place].name+suffix):''
+  $('where').textContent=part?part.title()+suffix:s?(s.reply?'第一章已完 · '+endText[s.reply][0]:s.intro<3?'序章 · 雨夜来信':scenes[s.place].name+suffix):''
 }
 function start(){
   sound.init()
@@ -158,18 +163,18 @@ function start(){
 }
 function restart(){
   modal('要从这一夜重新开始吗？','第一章　/　末班渡')
-  para('此操作只替换第一章进度。第二章与旧版存档都会保留。')
+  para('此操作只替换第一章进度。其他章节与旧版存档都会保留。')
   act('取消',close,'cancel','')
-  act('重新开始',()=>{hall.deactivate();held='';s=defaults();save();cover();start()},'confirm')
+  act('重新开始',()=>{silt.deactivate();hall.deactivate();held='';s=defaults();save();cover();start()},'confirm')
 }
-$('play').onclick=()=>hall.active()?hall.resume():s?.reply?hall.next():start()
+$('play').onclick=()=>current()?current().resume():s?.reply?hall.next():start()
 $('chapters').onclick=hall.chapters
 $('restart').onclick=restart
 $('help').onclick=()=>{
   modal('玩法说明','大门塘　/　借名')
   para('点画里的东西拾取或调查。点下方物件拿起它，再点场景使用，或点另一件物品尝试组合。再点手中物件可细看。')
   para('「标记」显示位置，「环顾四周」列出可点的事物。线索会写进手记，卡住时可逐步查看提示。键盘可用 Tab、回车和 Esc。')
-  para('第二章可通过「换景」穿过天井。到标题点「选章」可单独体验或重玩。进度分章自动保存在此浏览器，旧版保留原存档。')
+  para('第二、三章用「换景」前往其他地点。第三章点亮照水镜后，可从「换景」查看晴天旧景。到标题点「选章」可单独体验或重玩。进度分章自动保存在此浏览器，旧版保留原存档。')
   act('知道了')
 }
 function volume(back=false){
@@ -188,7 +193,7 @@ function volume(back=false){
     line.append(caption,v,value);copy.append(line)
   }
   if(!back){
-    sound.room(hall.active()?'shelter':'shore')
+    sound.room(current()&& !['lane','theatre'].includes(current().place())?'shelter':'shore')
     panel.addEventListener('close',()=>{if(!$('cover').hidden)return;sound.stop()},{once:true})
   }
   act('试听操作音',()=>{
@@ -202,8 +207,8 @@ function volume(back=false){
 }
 document.querySelector('[data-sound]').onclick=()=>volume()
 function menu(){
-  modal('暂停片刻',hall.active()?'第二章　/　祠堂里的空椅':'第一章　/　末班渡')
-  para((hall.active()?hall.save():save())?'进度已保存在当前浏览器。':'本次无法写入存档。')
+  modal('暂停片刻',current()?.chapter||'第一章　/　末班渡')
+  para((current()?current().save():save())?'进度已保存在当前浏览器。':'本次无法写入存档。')
   act('继续探索',close)
   act('声音设置',()=>volume(true),'volume','')
   act('回到标题',cover,'home','')
@@ -240,7 +245,7 @@ function step(){
   return 'radio'
 }
 function goal(){
-  $('goal').textContent=held?'手持 · '+itemName(held)+'　选择使用位置':zoom?'左右滑动查看场景':hall.active()?hall.goal():steps[step()][0]
+  $('goal').textContent=held?'手持 · '+itemName(held)+'　选择使用位置':zoom?'左右滑动查看场景':current()?current().goal():steps[step()][0]
   $('put').hidden=!held
   for(const b of $('bag').children)b.setAttribute('aria-pressed',String(b.dataset.item===held))
 }
@@ -279,7 +284,7 @@ function select(id){
   }
 }
 function available(){
-  if(hall.active())return hall.available()
+  if(current())return current().available()
   return scenes[s.place].zones.filter(([id])=>{
     if(id==='paper')return !s.boat
     if(id==='rack')return !s.tickets
@@ -311,9 +316,9 @@ $('see').onclick=()=>{
   write(prefKey,opts)
 }
 function render(){
-  const second=hall.active()
-  const src=second?hall.scene():updatePainting()
-  $('world').dataset.room=second?hall.place():s.place
+  const part=current()
+  const src=part?part.scene():updatePainting()
+  $('world').dataset.room=part?part.place():s.place
   if($('scene').getAttribute('src')!==src)$('scene').src=src
   $('game').style.setProperty('--scene','url(../'+src+')')
   $('scene').alt=locationName()+'。可调查'+available().map(z=>z[1]).join('、')+'。'
@@ -327,14 +332,14 @@ function render(){
     b.append(node('i'))
     $('zones').append(b)
   }
-  $('walk').hidden=!second&&!s.door
-  $('walk').textContent=second?'换景 →':s.place==='pier'?'进票房 →':'← 回渡口'
+  $('walk').hidden=!part&&!s.door
+  $('walk').textContent=part?'换景 →':s.place==='pier'?'进票房 →':'← 回渡口'
   $('bag').replaceChildren()
-  for(const id of second?hall.inventory():inventory()){
-    const b=button('',()=>second?hall.select(id):select(id),'item')
+  for(const id of part?part.inventory():inventory()){
+    const b=button('',()=>part?part.select(id):select(id),'item')
     b.dataset.item=id
     b.setAttribute('aria-label',itemName(id))
-    b.append(second?hall.icon(id):sprite(id),node('span',itemName(id),'item-name'))
+    b.append(part?part.icon(id):sprite(id),node('span',itemName(id),'item-name'))
     $('bag').append(b)
   }
   goal();marks()
@@ -372,13 +377,14 @@ function updatePainting(){
 }
 function explore(place=s.place){
   close()
-  const second=hall.active()
-  if(second)hall.move(place)
+  const part=current()
+  if(part)part.move(place)
   else s.place=place
   held=''
   $('cover').hidden=true
   $('game').hidden=false
-  $('game').classList.toggle('second',second)
+  $('game').classList.toggle('second',!!part)
+  $('game').classList.toggle('third',part===silt)
   $('location').textContent=locationName()
   $('scene').onerror=()=>toast('图片未加载，可用环顾四周继续')
   $('scene').fetchPriority='auto'
@@ -386,11 +392,11 @@ function explore(place=s.place){
   void $('world').offsetWidth
   $('world').classList.add('arrival')
   toggleZoom(false)
-  if(second){hall.save();render()}else changed()
+  if(part){part.save();render()}else changed()
   $('location').focus({preventScroll:true})
-  sound.room(place==='pier'||place==='theatre'?'shore':'shelter')
+  sound.room(place==='pier'||place==='theatre'||place==='lane'?'shore':'shelter')
 }
-$('walk').onclick=()=>hall.active()?hall.travel():explore(s.place==='pier'?'booth':'pier')
+$('walk').onclick=()=>current()?current().travel():explore(s.place==='pier'?'booth':'pier')
 $('around').onclick=()=>{
   modal('环顾四周',held?'手持　/　'+itemName(held):locationName())
   const list=node('div','','grid')
@@ -404,7 +410,7 @@ $('around').onclick=()=>{
 }
 
 function visit(id){
-  if(hall.active())return hall.visit(id)
+  if(current())return current().visit(id)
   if(held){
     if(held==='tool'&&id==='paper'){
       s.boat=true;changed();sound.play('water')
@@ -648,9 +654,9 @@ function notes(finished=false){
   }
   act(finished?'回到章末':'收起手记',finished?()=>ending(false):close,'fold-notes')
 }
-$('notes').onclick=()=>{sound.play('paper',{gain:.8});hall.active()?hall.notes():notes()}
+$('notes').onclick=()=>{sound.play('paper',{gain:.8});current()?current().notes():notes()}
 $('tips').onclick=()=>{
-  if(hall.active())return hall.hint()
+  if(current())return current().hint()
   const [target,tip,solution]=steps[step()]
   modal(target,'纸条　/　当前线索')
   para(tip)
