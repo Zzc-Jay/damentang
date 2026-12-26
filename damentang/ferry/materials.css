@@ -1,0 +1,150 @@
+/* One surface sheet. The two-pixel inset keeps neighbouring swatches out at fractional zoom. */
+:root{
+  --grain:url(../art/mineral/material.webp);
+  --oak:var(--grain) 1% 1%/205% 205% no-repeat;
+  --sheet:var(--grain) 99% 1%/205% 205% no-repeat;
+  --beech:var(--grain) 1% 99%/205% 205% no-repeat;
+  --cloth:var(--grain) 99% 99%/205% 205% no-repeat;
+}
+.fare,#choices .primary{
+  background:linear-gradient(105deg,#e0d1b363,#d8cbb280),var(--sheet),#d8c09a;
+  color:#281d15;border-color:#a68c63;
+}
+dialog:not(.crossing,.letter){
+  background:linear-gradient(127deg,#161815bd,#171412d7),var(--oak),#171413;
+  border-color:#8c795b;box-shadow:0 14px 66px #020506a3;
+}
+dialog::backdrop{backdrop-filter:blur(4px);background:#040807ae}
+dialog .rim{border-color:#c9b68757}
+.letter{
+  color:#2e241e;background:linear-gradient(100deg,#dbcca579,#e6d5b3a6),var(--sheet),#dbc7a4;
+  --muted:#513820;--honey:#69291b;--line:#603e2973;
+}
+.letter .rim{border-color:var(--line)}
+.letter #choices .primary,.title b,.beat-row .struck,#location:before{
+  background:linear-gradient(#581b13a1,#4e1e17b8),var(--cloth),#792e20;
+  border-color:#c28260aa;color:#ffedc9;
+}
+.title b{box-shadow:0 0 0 2px #71251b}
+#location:before{letter-spacing:0;text-shadow:none;box-shadow:0 0 0 2px #63251c}
+.plaque,.score span{
+  background:linear-gradient(#dfc59dcc,#cfb38d99),var(--beech),#dab787;
+  color:#372119;box-shadow:inset 0 0 0 3px #cca47788,inset 0 0 0 4px #855735ba,1px 4px 5px #0003;
+}
+.silk-screen{
+  background:repeating-linear-gradient(transparent 0 calc(33.333% - 1px),#80503258 calc(33.333% - 1px) 33.333%),
+    radial-gradient(ellipse at 50% 86%,#ffefc4b8,#d2a67e8a 68%,#8863448a),var(--sheet);
+  border:4px solid #543628;box-shadow:inset 0 0 21px #37221275,0 0 0 1px #ae8c6b;
+}
+.registry{background:repeating-linear-gradient(#ae7f5178 0 1px,#e8d2a59c 1px 20%),var(--sheet)}
+.ticket{background:linear-gradient(#f5e3bbb0,#eccea4b0),var(--sheet);color:#5c2219}
+.wheels output{background:linear-gradient(#64341376,#f6dfb8ab 40%,#80582d63),var(--beech);color:#211810}
+.item{
+  background:linear-gradient(#0b1113ac,#121412ba),var(--oak),#111614;
+  border:1px solid #a5926a73;box-shadow:inset 0 0 0 2px #100e0955;
+}
+.item[aria-pressed=true]{background:linear-gradient(#642a20a6,#32160ed9),var(--cloth);border-color:#f3cb95;box-shadow:none;color:#ffedc9}
+.item-name{letter-spacing:.05em}
+.item .object{filter:drop-shadow(1px 3px 2px #0008)}
+/* The actual playbill is typeset in the scene, so its ink stays sharp at any zoom. */
+#world{container-type:inline-size;box-shadow:none}
+.playbill{
+  display:none;position:absolute;left:84.82%;width:5.49%;top:23.8%;height:21.2%;
+  transform:rotate(1.1deg);writing-mode:vertical-rl;white-space:nowrap;
+  font:400 .79cqw/1 var(--serif);letter-spacing:.13em;
+  color:#2c170c;border:.088cqw solid #481e11;box-shadow:inset 0 0 0 .1cqw #a3815b,inset 0 0 0 .16cqw #67301c;
+  padding:.55cqw .21cqw;opacity:.88;mix-blend-mode:multiply;pointer-events:none
+}
+.playbill span{position:absolute;right:7%;top:7%}
+.playbill span:nth-of-type(2){right:auto;top:auto;bottom:7%;left:7%}
+.playbill strong{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);font:600 2.15cqw/1 KaiTi,STKaiti,var(--serif);letter-spacing:.26em}
+.playbill i{position:absolute;bottom:.55cqw;right:.35cqw;font:600 .83cqw/1 var(--serif);color:#8e210d;transform:rotate(-6deg);border:.1cqw solid;padding:.11cqw}
+#world[data-room=theatre] .playbill{display:block}
+.archive-ink{display:none;position:absolute;inset:0;pointer-events:none;color:#352219;opacity:.76}
+#world[data-room=archive] .archive-ink{display:block}
+.archive-ink span{position:absolute;writing-mode:vertical-rl;letter-spacing:.1em;font:500 1.08cqw/1 KaiTi,STKaiti,var(--serif)}
+.archive-ink .chart-title{left:63.1%;top:13%;border:.1cqw solid #593a2f99;padding:.46cqw .25cqw;background:linear-gradient(#907b67ad,#93806dc4),var(--sheet)}
+.archive-ink .chart-title:after{content:'曾';display:inline-block;margin-top:.46cqw;border:1px solid #9c3529;color:#9c3529;font-size:.8cqw;transform:rotate(-5deg)}
+.archive-ink .family{left:32.25%;top:69%;transform:rotate(13deg);font-size:.93cqw;letter-spacing:.17em}
+.archive-ink .water{left:25.35%;top:40.1%;font-size:.79cqw}
+.archive-ink .stamp{left:64.5%;top:84.3%;rotate:-6deg;font-size:.82cqw}
+#world:not(.readable) .stamp{display:none}
+.inlay{
+  position:absolute;top:56.4%;width:2.28%;aspect-ratio:.77;transform:translate(-50%,-50%);
+  background:linear-gradient(106deg,#241c17a6,#211515b0),var(--beech);border-radius:33% 33% 10% 10%;
+  box-shadow:inset 0 0 0 .11cqw #2b1e18bb,0 .09cqw .16cqw #080704cc;
+  display:grid;place-items:center
+}
+.inlay .emblem{width:94%;filter:grayscale(.9);mix-blend-mode:multiply;opacity:.83}
+.inlay:nth-of-type(2){rotate:-1deg}.inlay:nth-of-type(3){rotate:1deg}
+.inlay:after{content:'';position:absolute;top:7%;width:7%;aspect-ratio:1;background:#321c0b;border-radius:50%}
+#world:after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 49%,transparent 51%,#08100f47);
+}
+#world[data-room=hall]:after{background:radial-gradient(ellipse at 61% 69%,transparent 21%,#030a1044 82%,#00050777)}
+#world[data-room=archive]:after{background:radial-gradient(ellipse at 69% 76%,transparent 18%,#040c1040 75%,#03080770)}
+#zones{z-index:1}
+/* Paired close-ups are standalone stills, framed without enlarging the room painting. */
+dialog:has(.plate){width:min(94vw,666px)}
+#copy .plate{
+  aspect-ratio:2.06;margin-top:14px;
+  background-size:100% 206%;background-repeat:no-repeat;background-position:center .5%;
+  box-shadow:inset 0 0 1px 1px #49362454,0 0 0 1px #bda37444;
+}
+#copy .plate:is(.fold,.shoe,.print,.drum,.signature){background-position:center 99.5%}
+.plate:is(.envelope,.fold){background-image:url(../art/mineral/keepsake.webp)}
+.plate:is(.bowls,.signature){background-image:url(../art/mineral/testimony.webp)}
+.plate.shoe{background-image:url(../art/mineral/offerings.webp)}
+.plate:is(.register,.print){background-image:url(../art/mineral/folio.webp)}
+.plate:is(.puppet,.drum){background-image:url(../art/mineral/sound.webp)}
+@media(min-width:900px) and (min-height:601px) and (min-aspect-ratio:7/5){
+  /* Stack the existing commands beside the inventory to give the image more height. */
+  #game{grid-template-rows:minmax(0,1fr) auto;background:#090c0d}
+  header{
+    position:absolute;z-index:2;top:var(--t);left:var(--l);right:var(--r);
+    min-height:clamp(58px,7vh,82px);padding:0 2.8% 12px;
+    pointer-events:none;text-shadow:0 1px 4px #000,0 1px 6px #000;
+    background:linear-gradient(#030708d9,#05090b73 60%,transparent)
+  }
+  .tools button{pointer-events:auto;text-shadow:inherit}
+  .tools svg{filter:drop-shadow(0 1px 2px #030506)}
+  .dock{margin:0 auto;width:min(94%,1540px);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:6px 0 7px}
+  .pack{order:-1;border-top:0;padding:0;gap:22px;flex:1;min-width:0;min-height:66px}
+  .pack>span{font-size:14px;line-height:1.45;letter-spacing:.12em;white-space:nowrap;padding-right:18px;border-right:1px solid #d0b98d52}
+  #bag{gap:8px;flex:0 1 auto}
+  .item{min-height:56px;min-width:0}
+  .item-name{white-space:nowrap}
+  .task{flex-direction:column;align-items:flex-end;gap:0;line-height:1.4;flex:0 0 auto}
+  .task>div{gap:25px}
+  .task button{min-height:39px}
+  #goal{font-size:14px;margin-top:5px;color:#ebdfca}
+  #goal:before{margin-right:9px}
+  #game:before{background:linear-gradient(#060c0e80,#060a0dce),var(--scene) center/cover;opacity:.55}
+}
+@media(min-height:601px) and (min-width:900px) and (max-width:1280px) and (min-aspect-ratio:7/5){
+  .pack{gap:13px}
+  #bag{gap:6px}
+  .item{flex-direction:column;min-width:72px;font-size:12px;padding:3px 5px;gap:1px}
+  .item .object{width:39px}
+  .item-name{letter-spacing:0}
+  .task{font-size:14px}
+  .pack>span{display:none}
+}
+@media(orientation:portrait){
+  #game:before{opacity:.71}
+  #stage.zoom #world{width:min(230cqw,176cqh)}
+  #world:after{box-shadow:inset 0 0 20px #01090c33}
+}
+@media(max-height:680px) and (orientation:landscape) and (min-width:570px){
+  dialog:has(.plate){width:min(94vw,970px)}
+  dialog:has(.plate) .rim{display:flow-root;padding:4px 16px 15px}
+  #copy .plate{float:left;width:49%;margin:12px 4% 0 0}
+  dialog:has(.plate) #choices{margin-top:12px}
+  dialog:has(.plate) #copy p{margin-top:10px;overflow:hidden}
+}
+@media(max-width:470px){
+  #copy .plate{margin:12px -5px 0}
+  dialog:has(.plate) #choices{margin-top:16px}
+  dialog:has(.plate) #copy p{margin-top:10px}
+}

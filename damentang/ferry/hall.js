@@ -1,4 +1,4 @@
-import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.3.0'
+import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.3.1'
 
 const slot='dmt_ferry_hall_2'
 const chapter='第二章　/　祠堂里的空椅'
@@ -27,9 +27,8 @@ function restore(data){
 }
 const endingTitles={paper:'我把名字带走了',memory:'我把位子留给她'}
 const stage=['左','中','右']
-const cardArt={hall:'vacant',theatre:'theatre',archive:'archive'}
 export function createHall(ui){
-  const {$,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,first,selectFirst,forgetHeld,hold,held}=ui
+  const {$,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,first,selectFirst,forgetHeld,hold,held,plate}=ui
   let h=restore(read(slot))
   const active=()=>!!h?.active
   const save=()=>write(slot,h)
@@ -42,9 +41,10 @@ export function createHall(ui){
     h[flag]=true
     change()
   }
-  function show(title,text,id,tag=chapter){
+  function show(title,text,id,tag=chapter,detail){
     modal(title,tag)
-    if(id)copy.append(icon(id))
+    if(detail)plate(detail)
+    else if(id)copy.append(icon(id))
     para(text)
     act('收好',close,'ok')
   }
@@ -52,8 +52,9 @@ export function createHall(ui){
     if(!h[flag])set(flag)
     const [title,text]=clues[flag]
     sound.play('page')
-    show(title,text,id,'手记　/　'+rooms[h.place].name)
+    show(title,text,id,'手记　/　'+rooms[h.place].name,clueArt[flag])
   }
+  const clueArt={proof:'shoe',books:'register',joined:'signature',shadow:'puppet'}
   function icon(id){
     const el=node('span','','object relic')
     const i=things[id][0]
@@ -96,19 +97,29 @@ export function createHall(ui){
     const room=rooms[h.place]
     const overlays=$('changes')
     overlays.replaceChildren()
+    $('world').classList.toggle('readable',h.joined)
     for(const [flag,clipPath] of Object.entries(room.patches)){
-      if(!h[flag])continue
+      if(!h[flag]&&flag!=='photos')continue
       const patch=node('div')
       patch.style.clipPath=clipPath
-      patch.style.backgroundImage='url("art/hall/'+room.art+'.webp")'
+      patch.style.backgroundImage='url("art/mineral/'+room.art+'.webp")'
       overlays.append(patch)
+    }
+    if(h.place==='hall'){
+      const positions=[33.44,50.02,67.47]
+      positions.forEach((x,i)=>{
+        const plate=node('span','','inlay')
+        plate.style.left=x+'%'
+        plate.append(figure(h.order[i]))
+        overlays.append(plate)
+      })
     }
     $('memory').textContent=({
       hall:h.proof?'那一双脚印，干了。':h.seat?'中间的椅子，还是热的。':'三把椅子，两碗饭。',
       theatre:h.shadow?'明明没人，台下却有人叫好。':'布幕背后，连个人影也没有。',
       archive:h.joined?'有个人，领走了姐姐的名字。':'整本族谱，只有这一页是湿的。'
     })[h.place]
-    return 'art/hall/'+h.place+'.webp'
+    return 'art/mineral/'+h.place+'.webp'
   }
   const target=()=>Object.keys(hints).find(id=>!h[id])||'end'
   function hint(){
@@ -127,7 +138,7 @@ export function createHall(ui){
     const list=node('div','','passages')
     for(const [id,room] of Object.entries(rooms)){
       const b=button('',()=>explore(id),'passage','to-'+id)
-      b.style.backgroundImage='linear-gradient(90deg,#090a0bf7,transparent 95%),url(art/hall/'+cardArt[id]+'.webp)'
+      b.style.backgroundImage='linear-gradient(90deg,#090a0bf7,transparent 95%),url(art/mineral/'+id+'.webp)'
       b.append(node('span',room.name),node('small',h.place===id?'在此':'前往 →'))
       if(h.place===id)b.disabled=true
       list.append(b)
@@ -149,7 +160,7 @@ export function createHall(ui){
       if(h){h.active=false;save()}
       selectFirst()
     })
-    entry('chapter-two','art/hall/vacant.webp','贰　祠堂里的空椅',h?.decision?'重温章末':h?'继续':s?.reply?'接续':'独立试玩',()=>{
+    entry('chapter-two','art/mineral/vacant.webp','贰　祠堂里的空椅',h?.decision?'重温章末':h?'继续':s?.reply?'接续':'独立试玩',()=>{
       if(h)resume()
       else next()
     })
@@ -251,9 +262,9 @@ export function createHall(ui){
       case 'visitor':return ask()
       case 'bowls':
         if(h.proof)return clue('proof','shoe')
-        if(!h.books)return show('只有一双筷子','一碗饭冒着热气，另一只空碗下压着张纸条。\n\n「凭避水簿领饭。丢鞋的孩子，到案下自己找。」')
+        if(!h.books)return show('只有一双筷子','一碗饭冒着热气，另一只空碗下压着张纸条。\n\n「凭避水簿领饭。丢鞋的孩子，到案下自己找。」',null,'祠堂正厅　/　供饭','bowls')
         if(h.shoe)return inspect('shoe')
-        set('shoe');return show('碗下的包袱','我顺着桌脚摸到一只布包。领饭簿上写的两双鞋，只剩这一只。鞋跟还在滴水，和地上那双脚印一样。','shoe')
+        set('shoe');return show('碗下的包袱','我顺着桌脚摸到一只布包。领饭簿上写的两双鞋，只剩这一只。鞋跟还在滴水，和地上那双脚印一样。','shoe','祠堂正厅　/　梅花布鞋','shoe')
       case 'prints':return h.proof?clue('proof'):show('一高一低','红椅前的脚印，一只深，一只浅。脚跟上还留着几道红线的印子。\n\n要是有只鞋，倒可以量一量。')
       case 'lantern':return show('长明灯','灯笼里绑着一张小小的饭票。灯芯烧短一寸，纸上的名字就少一笔。')
       case 'screen':case 'crank':return shadows()
@@ -305,7 +316,7 @@ export function createHall(ui){
           const a=h.order.split('')
           const old=a[i]
           a[i]=a[picked];a[picked]=old
-          h.order=a.join('');picked=-1;save()
+          h.order=a.join('');picked=-1;save();render()
           sound.play('short',{rate:.87})
         }
         error('');draw()
@@ -362,12 +373,12 @@ export function createHall(ui){
     act('挑亮灯芯',()=>{
       if(h.heights!=='201')return error('影子没有对上。'+['燕还没归檐。','鲤还没潜入水里。','梅还没回窗前。'][[...h.heights].findIndex((x,i)=>x!=='201'[i])])
       set('shadow');sound.play('bamboo')
-      show('幕后的唱本',clues.shadow[1]+'\n\n幕布上映出两只小手。一只握着鼓槌，一只替她捂着耳朵。')
+      show('幕后的唱本',clues.shadow[1]+'\n\n幕布上映出两只小手。一只握着鼓槌，一只替她捂着耳朵。',null,'临水戏台　/　影窗','puppet')
     },'light-stage')
   }
   function drum(){
     if(h.drum)return h.chest?clue('drum'):show('鼓声停了','右边的戏箱刚松了扣。')
-    if(!h.shadow)return show('没人报幕','鼓沿写着一行极小的字。「看影子，等唱本。」')
+    if(!h.shadow)return show('没人报幕','鼓沿写着一行极小的字。「看影子，等唱本。」',null,'临水戏台　/　鼓板','drum')
     modal('还乡 · 过门','临水戏台　/　鼓板')
     const score=row('score')
     for(const id of [1,0,2,0]){
@@ -400,7 +411,7 @@ export function createHall(ui){
       if(h.beats!=='鼓鼓板歇板')return error('第'+(1+[...h.beats].findIndex((ch,i)=>ch!=='鼓鼓板歇板'[i]))+'拍没合上。再看看戏单。')
       ;[...h.beats].forEach((ch,i)=>play(ch,i*.39,i+6))
       set('drum');sound.play('latch',{delay:1.93})
-      show('有人接了下半场','我收了鼓槌，台下却接着打完了这五拍。\n\n右手边传来一声轻响。扣在戏箱上的铜环，自己松开了。')
+      show('有人接了下半场','我收了鼓槌，台下却接着打完了这五拍。\n\n右手边传来一声轻响。扣在戏箱上的铜环，自己松开了。',null,'临水戏台　/　鼓板','drum')
     },'cadence')
   }
   function sounding(){
@@ -490,6 +501,7 @@ export function createHall(ui){
       if(h.row!==2)return error('印还缺了一半。')
       set('joined');sound.play('paper')
       modal('名字领走了','族谱房　/　镜中合页','letter')
+      plate('signature')
       para(clues.joined[1])
       para('有人在门边收伞。姑母说，“看好了，最后一行的日期。”')
       act('去找姑母',()=>{explore('hall');witness()},'find-aunt')

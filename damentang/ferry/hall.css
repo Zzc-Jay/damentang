@@ -21,7 +21,7 @@
 .passage:disabled{border-color:#f7c994;box-shadow:inset 0 0 0 3px #170f0890}
 .passage:hover,.passage:focus-visible{border-color:var(--honey)}
 dialog.crossing.aunt{--still:url(../art/hall/keeper.webp)}
-dialog.crossing.empty{--still:url(../art/hall/vacant.webp)}
+dialog.crossing.empty{--still:url(../art/mineral/vacant.webp)}
 dialog.crossing.flooded{--still:url(../art/hall/home.webp)}
 @media(min-width:901px){
   dialog.crossing:is(.aunt,.empty,.flooded){background-image:linear-gradient(90deg,#080c11fa 0%,#0a1018e8 33%,#070e1685 48%,transparent 62%),var(--still);background-position:64% 41%}

@@ -1,6 +1,6 @@
-import {createHall} from './hall.js?v=2.3.0'
-import {Soundscape} from './soundscape.js?v=2.3.0'
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.3.0'
+import {createHall} from './hall.js?v=2.3.1'
+import {Soundscape} from './soundscape.js?v=2.3.1'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.3.1'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -82,8 +82,14 @@ function modal(title,tag='大门塘　/　借名',type='',required=false){
   panel.scrollTop=0
 }
 function close(){if(panel.open)panel.close()}
+function plate(id){
+  // The text below each illustration also describes the evidence.
+  const art=node('div','','plate '+id)
+  art.setAttribute('aria-hidden','true')
+  copy.append(art)
+}
 const hall=createHall({
-  $,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,
+  $,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,plate,
   first:()=>s,selectFirst:()=>{cover();start()},restartFirst:restart,
   forgetHeld:()=>{held=''},hold:id=>{held=id;goal()},held:()=>held
 })
@@ -93,8 +99,9 @@ function para(t,cls=''){copy.append(node('p',t,cls))}
 function act(label,fn=close,id='',cls='primary'){
   actions.append(button(label,fn,cls,id))
 }
-function info(title,text,id,tag){
+function info(title,text,id,tag,detail){
   modal(title,tag)
+  if(detail)plate(detail)
   if(id)copy.append(sprite(id))
   para(text)
   act('收好',close,'ok')
@@ -111,6 +118,7 @@ function intro(){
   sound.play(s.intro===1?'paper':'page',{gain:.78,track:'letter'})
   const [title,text]=opening[s.intro]
   modal(title,'雨夜来信　/　'+(s.intro+1)+' · 3','letter',true)
+  if(!s.intro)plate('envelope')
   para(text)
   if(s.intro)act('上页',()=>{s.intro--;save();intro()},'prev','')
   act(s.intro===2?'走到渡口':'下一页',()=>{
@@ -128,7 +136,7 @@ function cover(){
   $('cover').hidden=false
   const second=hall.active()
   $('cover').classList.toggle('second',second)
-  $('painting').src=second?'art/hall/vacant.webp':'art/rain/key.webp'
+  $('painting').src=second?'art/mineral/vacant.webp':'art/rain/key.webp'
   $('episode').textContent=second?'第二章　祠堂里的空椅':'第一章　末班渡'
   $('question').textContent=second?'三把空椅，为什么只摆两碗饭？':'两张船票，怎么只上来一个人？'
   $('play').querySelector('span').textContent=second?(hall.complete()?'重温章末':'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
@@ -239,7 +247,9 @@ function changed(){
 function inspect(id){
   if(id==='letter'||id==='tickets')sound.play('page',{gain:.8})
   modal(objects[id][1],'随身物件　/　细看')
-  copy.append(sprite(id))
+  if(id==='stub')plate('print')
+  else if(id==='boat')plate('fold')
+  else copy.append(sprite(id))
   para(objects[id][2])
   if(id==='boat'){
     act('展开纸船',()=>{
@@ -295,6 +305,7 @@ $('see').onclick=()=>{
 function render(){
   const second=hall.active()
   const src=second?hall.scene():updatePainting()
+  $('world').dataset.room=second?hall.place():s.place
   if($('scene').getAttribute('src')!==src)$('scene').src=src
   $('game').style.setProperty('--scene','url(../'+src+')')
   $('scene').alt=locationName()+'。可调查'+available().map(z=>z[1]).join('、')+'。'
@@ -400,7 +411,7 @@ function visit(id){
     if(held==='pencil'&&id==='book'){held='';goal();return ledger()}
     if(held==='stub'&&id==='lamp'){
       s.light=true;changed();sound.play('slip')
-      return info('夹层里的悄悄话',whisper,'stub')
+      return info('夹层里的悄悄话',whisper,null,'渡口票房　/　灯下的童票','print')
     }
     if(held==='tape'&&id==='radio'){
       s.inserted=true;changed();sound.play('insert')
@@ -425,7 +436,7 @@ function visit(id){
     return inspect(id)
   }
   switch(id){
-    case 'paper':return info('水上的纸船','船朝岸边逆着水漂来。离我还有一竿远时，它停下了。\n\n船头有一枚红手印。')
+    case 'paper':return info('水上的纸船','船朝岸边逆着水漂来。离我还有一竿远时，它停下了。\n\n船头有一枚红手印。',null,'旧渡口　/　水面','fold')
     case 'door':return s.door?explore('booth'):info('票房木门','门上挂着一把铜锁。爷爷从不带钥匙回家，总说丢在老地方最保险。')
     case 'far':return info('对岸','新桥在下游，过桥只要十分钟。可爷爷信里说，要我坐船。')
     case 'lantern':return info('檐下的红灯笼','小时候我问，为什么最后一班船开走了还不熄灯？\n\n爷爷说，等那边的人都应了名才熄。')

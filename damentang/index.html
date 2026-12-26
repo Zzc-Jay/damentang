@@ -17,8 +17,9 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preload" as="image" href="art/rain/key.webp" fetchpriority="high">
   <link rel="preload" as="font" href="fonts/title.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="ferry/style.css?v=2.3.0">
-  <link rel="stylesheet" href="ferry/hall.css?v=2.3.0">
+  <link rel="stylesheet" href="ferry/style.css?v=2.3.1">
+  <link rel="stylesheet" href="ferry/hall.css?v=2.3.1">
+  <link rel="stylesheet" href="ferry/materials.css?v=2.3.1">
 </head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -68,6 +69,13 @@
       <div id="stage"><div id="world">
         <img id="scene" src="art/rain/pier.webp" fetchpriority="low" alt="" draggable="false">
         <div id="changes" aria-hidden="true"></div>
+        <div class="playbill" aria-hidden="true">
+          <span>七月十七　夜场</span><strong>还乡</strong><span>杨梅坑　临水戏台</span><i>加演</i>
+        </div>
+        <div class="archive-ink" aria-hidden="true">
+          <span class="chart-title">杨梅坑水道图</span><span class="family">曾氏宗谱</span>
+          <span class="water">八</span><span class="stamp">满</span>
+        </div>
         <div id="zones"></div>
       </div></div>
       <div class="dock">
@@ -91,6 +99,6 @@
     <div id="toast" role="status"></div>
     <p id="unsaved" role="alert" hidden>浏览器无法保存进度，请不要关闭页面。</p>
   </main>
-  <script type="module" src="ferry/main.js?v=2.3.0"></script>
+  <script type="module" src="ferry/main.js?v=2.3.1"></script>
 </body>
 </html>

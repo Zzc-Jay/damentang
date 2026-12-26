@@ -1,4 +1,4 @@
-import {cues} from './sound/cues.js?v=2.3.0'
+import {cues} from './sound/cues.js?v=2.3.1'
 
 // All effects are recordings. UI navigation and unsuccessful exploration are quiet.
 export class Soundscape {
