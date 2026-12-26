@@ -15,11 +15,11 @@ h2:focus{outline:none}
 svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
 ::selection{color:white;background:#893827}
 #game,#cover{height:100vh;height:100dvh;min-height:310px;isolation:isolate;overflow:hidden;position:relative}
-#cover{background:#100f0e;min-height:360px}
+#cover{background:#0a1119;min-height:360px}
 #painting,.shadows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#painting{object-fit:cover;object-position:68% 50%;opacity:0;transition:opacity .55s}
+#painting{object-fit:cover;object-position:47% 26%;opacity:0;transition:opacity .55s}
 #painting.ready{opacity:1}
-.shadows{background:linear-gradient(90deg,#08070638,transparent 53%),linear-gradient(#09070662,transparent 17%,transparent 84%,#09070580)}
+.shadows{background:linear-gradient(90deg,#06080d5c,transparent 52%),linear-gradient(#0509108c,transparent 18%,transparent 82%,#060a11a8)}
 .sky,footer{position:absolute;display:flex;align-items:center;left:calc(3.4% + var(--l));right:calc(3.4% + var(--r));gap:clamp(14px,2vw,36px);text-shadow:0 1px 6px #090706}
 .sky{top:calc(var(--t) + 3vh);font-size:16px}
 .old{margin-left:auto}
@@ -48,9 +48,14 @@ h1{font:400 min(10.6vw,18.5vh,204px)/1.04 Pond,KaiTi,serif;letter-spacing:.025em
 #where:empty{display:none}
 #where:not(:empty)+.extra{margin-top:0}
 @keyframes appear{from{transform:translateY(9px);opacity:0}to{transform:none;opacity:1}}
+@media(max-aspect-ratio:6/5) and (orientation:landscape){
+  #painting{object-position:56% 50%}
+  .poster{left:3%}
+}
 @media(max-aspect-ratio:1/1){
-  #painting{height:67%;object-position:76% 48%}
-  .shadows{background:linear-gradient(#0e0d0b87,transparent 18%,transparent 38%,#100f0e 67%)}
+  #cover{--art-height:60%}
+  #painting{height:var(--art-height);object-position:70% 48%}
+  .shadows{background:linear-gradient(#060e1db8,transparent 16%,transparent 39%,#0a1119 var(--art-height))}
   .sky{font-size:14px;top:calc(var(--t) + 12px);gap:13px;left:5%;right:5%}
   .sky svg{width:18px}
   .poster{width:100%;left:0;top:auto;bottom:calc(var(--b) + 7.2%);transform:none}
@@ -64,12 +69,17 @@ h1{font:400 min(10.6vw,18.5vh,204px)/1.04 Pond,KaiTi,serif;letter-spacing:.025em
   #where{font-size:13px;margin-top:6px}
 }
 @media(max-height:700px) and (orientation:portrait){
+  #cover{--art-height:57%}
+  .sky{top:calc(var(--t) + 4px)}
   footer span:first-child{display:none}
   footer{justify-content:center;bottom:calc(1vh + var(--b))}
   .poster{bottom:calc(4.7% + var(--b))}
   .fare{margin-top:2.2vh;min-height:46px}
   .title{margin:6px 0}
   .poster:has(#restart:not([hidden])) .line{display:none}
+}
+@media(min-aspect-ratio:4/5) and (orientation:portrait){
+  #cover{--art-height:55%}
 }
 @media(max-height:550px) and (orientation:landscape){
   #cover{min-height:308px}
@@ -89,8 +99,8 @@ h1{font:400 min(10.6vw,18.5vh,204px)/1.04 Pond,KaiTi,serif;letter-spacing:.025em
 }
 
 /* The scene is always laid out as one complete painting. */
-#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--t) var(--r) var(--b) var(--l);background:#100f0d}
-#game:before{position:absolute;inset:0;content:"";background:linear-gradient(#100f0d77,#0e0b0abc),var(--scene) center/cover;filter:blur(25px);opacity:.58;z-index:-1}
+#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--t) var(--r) var(--b) var(--l);background:#0c131b}
+#game:before{position:absolute;inset:0;content:"";background:linear-gradient(#0c131b77,#070c12c9),var(--scene) center/cover;filter:blur(25px);opacity:.58;z-index:-1}
 header,.tools,.pack,#bag,.task,.task>div{display:flex;align-items:center}
 header{min-height:clamp(62px,8vh,86px);justify-content:space-between;padding:0 3.5%;background:linear-gradient(#0a08077d,transparent)}
 #location{font-size:clamp(20px,1.85vw,35px);letter-spacing:.13em;font-weight:400;display:flex;align-items:center;gap:19px}
@@ -108,10 +118,11 @@ header{min-height:clamp(62px,8vh,86px);justify-content:space-between;padding:0 3
 .spot i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #ffe2a6;background:#1c1a1378;box-shadow:0 0 7px #071317;width:20px;height:20px;opacity:0;transition:opacity .25s}
 .spot i:before{content:"";background:#ffe4a9;position:absolute;inset:5px}
 .marked .spot i,.spot:focus-visible i{opacity:1}
-.spot[data-spot=pole]{clip-path:polygon(0 68%,100% 0,100% 31%,0 100%)}
-.spot[data-spot=hook] i{top:30%}
-.spot[data-spot=window] i{left:76%}
-.spot[data-spot=door] i{left:61%}
+.spot[data-spot=pole]{clip-path:polygon(0 53%,100% 0,100% 47%,0 100%)}
+.spot[data-spot=hook] i{top:60%}
+.spot[data-spot=far] i{left:61%;top:76%}
+.spot[data-spot=window] i{top:66%;left:56%}
+.spot[data-spot=door] i{top:56%}
 .dock{width:min(93%,1120px);margin:0 auto clamp(10px,2vh,26px)}
 .task{justify-content:space-between;min-height:50px;font-size:15px;color:#d6cebc;letter-spacing:.09em;gap:10px}
 .task>div{gap:20px;color:var(--honey)}
@@ -229,13 +240,13 @@ details p{margin:5px 0 13px!important}
 #toast:not(:empty),#unsaved{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;border:1px solid var(--line);background:#191613f5;padding:10px 20px;color:var(--honey);pointer-events:none;font-size:15px}
 #unsaved{bottom:1vh;color:#ffd2b7}
 noscript{position:fixed;bottom:10%;left:10%}
-dialog.crossing{width:min(1060px,94vw);background:linear-gradient(90deg,#0f0d0bf7 0%,#100e0bd9 31%,#0e0c0a7d 49%,transparent 66%),url(../art/impasto/crossing.webp) 63% center/cover}
+dialog.crossing{width:min(1060px,94vw);background:linear-gradient(90deg,#0c1015fa 0%,#0c1118d9 31%,#080d157d 49%,transparent 66%),url(../art/rain/crossing.webp) 63% 28%/cover}
 .crossing .rim{padding-right:55%}
 .crossing #choices{justify-content:flex-start}
 @media(max-width:900px){
   dialog.crossing{width:min(500px,94vw);background:#151310}
   .crossing .rim{padding:0 18px 18px}
-  .crossing .rim:before{content:"";display:block;height:clamp(105px,22vh,240px);margin:0 -18px 4px;background:linear-gradient(transparent 73%,#151310),url(../art/impasto/crossing.webp) 62% 42%/cover}
+  .crossing .rim:before{content:"";display:block;height:clamp(105px,22vh,240px);margin:0 -18px 4px;background:linear-gradient(transparent 73%,#151310),url(../art/rain/crossing.webp) 62% 42%/cover}
 }
 @media(max-height:640px){
   .rim{padding:2px 16px 14px}

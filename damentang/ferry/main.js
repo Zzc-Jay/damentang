@@ -1,5 +1,5 @@
-import {Soundscape} from './soundscape.js?v=2.1.0'
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.1.0'
+import {Soundscape} from './soundscape.js?v=2.2.0'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.2.0'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -254,7 +254,7 @@ function available(){
     if(id==='paper')return !s.boat
     if(id==='rack')return !s.tickets
     return !(['pole','hook','pencil'].includes(id)&&s[id])
-  })
+  }).map(zone=>zone[0]==='pier'&&s.door?scenes.moored:zone)
 }
 function toggleZoom(value){
   zoom=value
@@ -303,29 +303,35 @@ function render(){
 // Each cutout shows the exact same region of the corresponding empty scene.
 const cutouts={
   pier:{
-    pole:'polygon(2% 93%,94% 74%,94% 82%,7% 100%,2% 100%)',
-    hook:'inset(49% 57.3% 28% 34.5%)',
-    boat:'inset(53% 81% 34% 11%)',
-    door:'inset(43% 20% 48% 76%)'
+    pole:'polygon(5% 89%,91% 77%,91% 82%,5% 94%)',
+    hook:'inset(42% 59% 38% 34.4%)',
+    boat:'inset(57% 84% 34% 9.9%)'
   },
   booth:{
-    pencil:'inset(75% 5% 14% 80%)',
-    tickets:'inset(17% 5% 46% 87%)'
+    pencil:'polygon(75% 73%,78% 72%,90% 88%,89% 92%,86% 92%,75% 77%)',
+    tickets:'inset(7% 6% 55% 88%)',
+    cash:'inset(48% 72% 11% 7%)',
+    inserted:'inset(52% 23% 40% 68%)'
   }
 }
 function updatePainting(){
   const overlays=$('changes')
   overlays.replaceChildren()
-  for(const [flag,clipPath] of Object.entries(cutouts[s.place])){
+  // Opening the booth brings the ferry seen through its window to the jetty.
+  const frame=s.place==='pier'&&s.door?'moored':s.place
+  const src='art/rain/'+frame+'.webp'
+  if($('scene').getAttribute('src')!==src)$('scene').src=src
+  $('game').style.setProperty('--scene','url(../'+src+')')
+  for(const [flag,clipPath] of Object.entries(cutouts[frame]||{})){
     if(!s[flag])continue
     const patch=node('div')
     patch.style.clipPath=clipPath
-    patch.style.backgroundImage='url("art/impasto/'+s.place+'after.webp")'
+    patch.style.backgroundImage='url("art/rain/'+frame+'after.webp")'
     overlays.append(patch)
   }
   $('scene').alt=scenes[s.place].name+'。可调查'+available().map(z=>z[1]).join('、')+'。'
   $('memory').textContent=s.heard?'篷里的人，知道我的名字。':s.place==='pier'?
-    (s.boat?'纸船离了水，涟漪却没有散。':'最后一班渡船，停了二十年。'):
+    (s.door?'船靠在栈桥边，缆绳打了死结。':s.boat?'纸船离了水，涟漪却没有散。':'最后一班渡船，停了二十年。'):
     (s.rub===7?'上船两个孩子，下船怎么只有一个？':'窗外那条船，什么时候靠的岸？')
 }
 function explore(place=s.place){
@@ -337,8 +343,6 @@ function explore(place=s.place){
   $('location').textContent=loc.name
   $('scene').onerror=()=>toast('图片未加载，可用环顾四周继续')
   $('scene').fetchPriority='auto'
-  $('scene').src='art/impasto/'+place+'.webp'
-  $('game').style.setProperty('--scene','url(../art/impasto/'+place+'.webp)')
   $('world').classList.remove('arrival')
   void $('world').offsetWidth
   $('world').classList.add('arrival')
