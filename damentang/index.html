@@ -1,111 +1,136 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>大门塘 — 暗黑点触式解谜游戏</title>
-  <meta name="description" content="大门塘（Damentang）是一款受锈湖启发的暗黑风格点触式解谜游戏。探索被遗忘的南方水乡，收集道具、破解谜题、揭开大门塘隐藏的秘密。">
-  <meta name="theme-color" content="#0a0a14">
-
-  <!-- PWA -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>大门塘 · 中式悬疑解谜</title>
+  <meta name="description" content="祖父失踪三个月后，一封没有邮戳的信带你回到杨梅坑。在六处场景里找寻线索，破解机关，决定大门塘的命运。">
+  <meta name="theme-color" content="#07151a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="大门塘">
-  <meta name="format-detection" content="telephone=no">
+  <link rel="canonical" href="https://zengzhichao.com/damentang/">
   <link rel="manifest" href="manifest.json">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/og-image.png">
-
-  <!-- Open Graph -->
+  <link rel="apple-touch-icon" href="images/icon-512.svg">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.zengzhichao.com/damentang">
-  <meta property="og:title" content="大门塘 — 暗黑点触式解谜游戏">
-  <meta property="og:description" content="探索被遗忘的南方水乡，破解谜题，揭开大门塘隐藏的秘密。">
-  <meta property="og:image" content="https://www.zengzhichao.com/damentang/images/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://zengzhichao.com/damentang/">
+  <meta property="og:title" content="大门塘 · 中式悬疑解谜">
+  <meta property="og:description" content="一封没有邮戳的信。一个沉在塘底的约定。">
+  <meta property="og:image" content="https://zengzhichao.com/damentang/images/pond.webp">
+  <meta property="og:image:width" content="1672">
+  <meta property="og:image:height" content="941">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="大门塘">
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="大门塘 — 暗黑点触式解谜游戏">
-  <meta name="twitter:description" content="探索被遗忘的南方水乡，破解谜题，揭开大门塘隐藏的秘密。">
-  <meta name="twitter:image" content="https://www.zengzhichao.com/damentang/images/og-image.png">
-
-  <!-- 标题字体：display=optional 避免闪烁，缓存后即时渲染 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=optional">
-
-  <!-- 预加载首场景关键音频 -->
-  <link rel="preload" href="audio/amb_village.mp3" as="audio">
-  <link rel="preload" href="audio/sfx_click.mp3" as="audio">
-  <link rel="preload" href="audio/sfx_collect.mp3" as="audio">
-
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="twitter:title" content="大门塘 · 中式悬疑解谜">
+  <meta name="twitter:description" content="塘底的约定，该你赴了。">
+  <meta name="twitter:image" content="https://zengzhichao.com/damentang/images/pond.webp">
+  <link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="images/pond.webp" as="image">
+  <link rel="stylesheet" href="css/style.css?v=1.0.0">
 </head>
 <body>
-  <!-- 开场 / 结局画面 -->
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M20 12H4m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M2 9h4l6-5v16l-6-5H2ZM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M2 9h4l6-5v16l-6-5H2ZM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+  <symbol id="i-phones" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M3 14v-2a9 9 0 1 1 18 0v2M3 14q0-2 3-2h1v9H6q-3 0-3-3ZM21 14q0-2-3-2h-1v9h1q3 0 3-3Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0Z"/></symbol>
+  <symbol id="i-hint" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M8 5h8l3 5-3 7H8l-3-7ZM8 2h8M12 5v12m-4 3h8m-4 0v2M5 10h14"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M12 6Q7 3 2 5v14q6-2 10 1 4-3 10-1V5Q17 3 12 6v14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M4 4h16v16H4ZM8 4v5h8V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M5 5l14 14M5 19L19 5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" d="M3 9h18l-1 11H4ZM8 9V7a4 4 0 1 1 8 0v2M3 12h18m-10 0v3h2v-3"/></symbol>
+</defs></svg>
+<main>
   <div id="overlay-screen">
-    <div id="overlay-content">
-      <h1 id="overlay-title">大 门 塘</h1>
-      <p id="overlay-text"></p>
-      <button id="overlay-btn">点击继续</button>
-      <button id="overlay-btn2" class="hidden">—</button>
-    </div>
+    <div class="night" aria-hidden="true"></div>
+    <div class="motes" aria-hidden="true"></div>
+    <header id="cover-tools">
+      <a href="/" id="home"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg>返回主页</a>
+      <button type="button" id="sound" title="声音设置" aria-label="声音设置"><svg aria-hidden="true" class="icon"><use href="#i-sound"/></svg></button>
+      <button type="button" id="fullscreen" title="进入全屏" aria-label="进入全屏"><svg aria-hidden="true" class="icon"><use href="#i-full"/></svg></button>
+    </header>
+    <section id="cover" aria-labelledby="overlay-title">
+      <div class="wordmark"><h1 id="overlay-title">大门塘</h1><span class="seal">归乡</span></div>
+      <p class="whisper">「塘底的约定，该你赴了。」</p>
+      <div class="cover-actions">
+        <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+        <p id="save-info" hidden></p>
+        <button type="button" class="plain" id="overlay-btn2" hidden>重新开始</button>
+        <button type="button" class="plain" id="help">玩法说明</button>
+      </div>
+    </section>
+    <div id="foot"><svg aria-hidden="true" class="icon"><use href="#i-phones"/></svg>建议佩戴耳机</div>
+    <section id="story" hidden aria-labelledby="story-heading">
+      <div class="story-page">
+        <h2 id="story-heading">序章 · 归乡</h2>
+        <p id="overlay-text" aria-live="polite" tabindex="0"></p>
+        <div class="story-controls">
+          <button type="button" id="prev-line" title="上一页" aria-label="上一页"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button>
+          <span id="pages"></span>
+          <button type="button" id="next-line">继续</button>
+        </div>
+        <button type="button" id="skip" class="plain">跳过序章</button>
+      </div>
+    </section>
+    <noscript>请开启 JavaScript 后进入大门塘。</noscript>
   </div>
-
-  <!-- 游戏主体 -->
-  <div id="game-container" class="hidden">
-    <!-- 场景区域 -->
-    <div id="scene-wrapper">
-      <div id="scene-background"></div>
-      <div id="scene-elements"></div>
-      <div id="scene-title"></div>
-      <div id="holding-indicator" class="hidden"></div>
-      <button id="nav-left" class="nav-arrow" title="向左">◂</button>
-      <button id="nav-right" class="nav-arrow" title="向右">▸</button>
-      <button id="nav-down" class="nav-arrow nav-down" title="返回">▾</button>
-      <button id="btn-hint" class="top-btn" title="提示">💡</button>
-      <button id="btn-save" class="top-btn" title="存档" style="right:128px;">💾</button>
-      <button id="btn-notes" class="top-btn" title="笔记" style="right:86px;">📓</button>
-      <button id="btn-menu" class="top-btn" title="菜单">⚙️</button>
-    </div>
-    <!-- 对话框 -->
-    <div id="dialog-box" class="hidden">
-      <p id="dialog-text"></p>
-      <div id="dialog-buttons">
-        <button id="dialog-close">继续</button>
-        <button id="dialog-choice-a" class="hidden choice-btn">—</button>
-        <button id="dialog-choice-b" class="hidden choice-btn">—</button>
+  <section id="game-container" aria-label="探索大门塘" hidden>
+    <div id="scene-wash" aria-hidden="true"></div>
+    <header id="tools">
+      <button type="button" id="nav-left" title="回到上一处" aria-label="回到上一处"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button>
+      <div id="location"><span id="chapter"></span><h2 id="scene-title" tabindex="-1">村口</h2></div>
+      <button type="button" id="observe" title="察看可探索的位置" aria-label="察看可探索的位置"><svg aria-hidden="true" class="icon"><use href="#i-eye"/></svg><span>察看</span></button>
+      <button type="button" id="btn-hint" title="查看提示" aria-label="查看提示"><svg aria-hidden="true" class="icon"><use href="#i-hint"/></svg><span>提示</span></button>
+      <button type="button" id="btn-notes" title="查看笔记" aria-label="查看笔记"><svg aria-hidden="true" class="icon"><use href="#i-notes"/></svg><span>笔记</span></button>
+      <button type="button" id="btn-save" title="手动存档" aria-label="手动存档"><svg aria-hidden="true" class="icon"><use href="#i-save"/></svg><span>存档</span></button>
+      <button type="button" id="btn-menu" title="游戏菜单" aria-label="游戏菜单"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg><span>菜单</span></button>
+    </header>
+    <div id="stage">
+      <div id="scene-wrapper">
+        <img id="scene-background" src="images/bg/bg_village_entrance.jpg" loading="lazy" alt="" draggable="false">
+        <div id="scene-elements" role="group" aria-label="可探索的位置"></div>
       </div>
     </div>
-    <!-- 道具详情弹窗 -->
-    <div id="item-detail" class="hidden">
-      <div id="item-detail-content">
-        <span id="item-detail-emoji"></span>
-        <h3 id="item-detail-name"></h3>
-        <p id="item-detail-desc"></p>
-        <button id="item-detail-close">关闭</button>
+    <div id="scene-caption">
+      <p id="atmosphere"></p>
+      <div class="view-actions">
+        <button type="button" id="zoom" aria-pressed="false">拉近查看</button>
+        <button type="button" id="places">环顾四周 <svg aria-hidden="true" class="icon"><use href="#i-next"/></svg></button>
       </div>
     </div>
-    <!-- 背包栏 -->
-    <div id="inventory-bar">
-      <button id="inv-prev" class="inv-page-btn hidden" title="上一页">◂</button>
-      <div id="inventory-slots"></div>
-      <button id="inv-next" class="inv-page-btn hidden" title="下一页">▸</button>
-      <span id="inv-page-indicator" class="hidden"></span>
-    </div>
-  </div>
-
-  <script src="js/data.js?v=0.9.4"></script>
-  <script src="js/audio.js?v=0.9.4"></script>
-  <script src="js/storage.js?v=0.9.4"></script>
-  <script src="js/puzzles.js?v=0.9.4"></script>
-  <script src="js/engine.js?v=0.9.4"></script>
-  <script src="js/main.js?v=0.9.4"></script>
+    <section id="inventory-bar" aria-label="背包">
+      <div class="inv-line">
+        <span id="bag-name"><svg aria-hidden="true" class="icon"><use href="#i-bag"/></svg>背包</span>
+        <span id="holding-indicator" aria-live="polite">尚未拾取物品</span>
+        <button type="button" id="inspect" hidden>查看</button>
+        <button type="button" id="put-down" hidden>放下</button>
+      </div>
+      <div class="slots">
+        <button type="button" id="inv-prev" title="上一页道具" aria-label="上一页道具"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button>
+        <div id="inventory-slots"></div>
+        <button type="button" id="inv-next" title="下一页道具" aria-label="下一页道具"><svg aria-hidden="true" class="icon"><use href="#i-next"/></svg></button>
+        <span id="inv-page-indicator" hidden></span>
+      </div>
+    </section>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <header><h2 id="sheet-title">大门塘</h2><button type="button" id="dismiss" title="关闭" aria-label="关闭"><svg aria-hidden="true" class="icon"><use href="#i-x"/></svg></button></header>
+  <div id="sheet-body"></div>
+  <footer id="sheet-actions"></footer>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script src="js/data.js?v=1.0.0"></script>
+<script src="js/audio.js?v=1.0.0"></script>
+<script src="js/storage.js?v=1.0.0"></script>
+<script src="js/puzzles.js?v=1.0.0"></script>
+<script src="js/engine.js?v=1.0.0"></script>
+<script src="js/main.js?v=1.0.0"></script>
 </body>
 </html>

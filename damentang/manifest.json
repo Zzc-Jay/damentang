@@ -4,9 +4,9 @@
   "description": "暗黑点触式解谜游戏 — 探索被遗忘的南方水乡",
   "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#000000",
-  "theme_color": "#0a0a14",
+  "theme_color": "#07151a",
   "icons": [
     {
       "src": "images/icon-512.svg",

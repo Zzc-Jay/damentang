@@ -1,13 +1,16 @@
-/* ===================================================================
-   大门塘 (Damentang) — Game Engine v0.9
-   HTML5 + Emoji 点触解谜游戏
-   第一章：杨梅坑三房叙事、6场景、7种谜题、NPC残影、双结局
-   =================================================================== */
-
-// ===================== 音频管理器 =====================
 class AudioManager {
   constructor() {
     this.ctx = null;
+    this._fade = null;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        Object.values(this._cache).forEach(a => a.pause());
+        this.ctx?.suspend().catch(() => {});
+      } else {
+        this._ensureCtx();
+        if (this._ambient && this._masterVol) this._ambient.play().catch(() => {});
+      }
+    });
     this.masterGain = null;
     this._masterVol = 0.7;
     this._sfxVol = 0.7;
@@ -19,6 +22,7 @@ class AudioManager {
   }
 
   init() {
+    if (this.ctx) return this._ensureCtx();
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.masterGain = this.ctx.createGain();
@@ -48,8 +52,18 @@ class AudioManager {
   setMasterVolume(v) {
     this._masterVol = v;
     if (this.masterGain) this.masterGain.gain.value = v;
+    this._updateVolume();
   }
-  setSfxVolume(v) { this._sfxVol = v; }
+  setSfxVolume(v) { this._sfxVol = v; this._updateVolume(); }
+  _updateVolume() {
+    for (const [name,audio] of Object.entries(this._cache)) {
+      if (name.startsWith('sfx_')) audio.volume = this._masterVol * this._sfxVol;
+      else if (audio === this._ambient) {
+        audio.volume = this._masterVol * this._ambientVol;
+        if (this._masterVol && audio.paused && !document.hidden) audio.play().catch(() => {});
+      }
+    }
+  }
   getMasterVolume() { return this._masterVol; }
   getSfxVolume() { return this._sfxVol; }
 
@@ -59,7 +73,7 @@ class AudioManager {
     try {
       const audio = new Audio(this._audioPath + name + '.mp3');
       audio.preload = 'auto';
-      audio.volume = this._sfxVol;
+      audio.volume = this._sfxVol * this._masterVol;
       this._cache[name] = audio;
       return audio;
     } catch (e) {
@@ -69,11 +83,12 @@ class AudioManager {
   }
 
   _playAudio(name) {
+    if (document.hidden || !this._masterVol || !this._sfxVol) return true;
     if (!this._useRealAudio) return false;
     try {
       const audio = this._loadAudio(name);
       if (audio) {
-        audio.volume = this._sfxVol;
+        audio.volume = this._sfxVol * this._masterVol;
         audio.currentTime = 0;
         // 播放可能被浏览器拦截，用 catch 静默处理
         const promise = audio.play();
@@ -161,7 +176,7 @@ class AudioManager {
 
   // ---- 环境音 ----
   playAmbient(sceneId) {
-    const name = 'amb_village';
+    let name = 'amb_village';
     switch (sceneId) {
       case 'village_entrance': name = 'amb_village';   break;
       case 'ancestral_hall':   name = 'amb_hall';       break;
@@ -175,45 +190,38 @@ class AudioManager {
 
   _crossfadeAmbient(name) {
     if (this._ambientName === name) return;
+    const next = this._loadAudio(name);
+    if (!next) return;
+    clearInterval(this._fade);
+    const prev = this._ambient;
+    for (const audio of Object.values(this._cache)) {
+      if (audio.loop && audio !== prev) audio.pause();
+    }
+    const previousVolume = prev?.volume || 0;
+    this._ambient = next;
     this._ambientName = name;
-    try {
-      const next = this._loadAudio(name);
-      if (!next) return;
-      next.loop = true;
-      next.volume = 0;
-
-      const prev = this._ambient;
-      this._ambient = next;
-
-      next.currentTime = 0;
-      const p = next.play();
-      if (p) p.catch(function () {});
-
-      // 渐入 1.5s
-      const self = this;
-      const steps = 15;
-      const step = 0;
-      const iv = setInterval(function () {
-        step++;
-        const vol = Math.min(self._ambientVol, self._ambientVol * (step / steps));
-        next.volume = vol * self._masterVol;
-        if (prev && step <= steps) {
-          prev.volume = Math.max(0, self._ambientVol * (1 - step / steps)) * self._masterVol;
-        }
-        if (step >= steps) {
-          clearInterval(iv);
-          if (prev) { prev.pause(); prev.currentTime = 0; }
-        }
-      }, 100);
-    } catch (e) { /* */ }
+    next.loop = true;
+    next.currentTime = 0;
+    next.volume = 0;
+    if (!document.hidden && this._masterVol) next.play().catch(() => {});
+    let step = 0;
+    this._fade = setInterval(() => {
+      const fraction = ++step / 15;
+      next.volume = this._ambientVol * this._masterVol * fraction;
+      if (prev) prev.volume = Math.min(this._masterVol, previousVolume) * (1 - fraction);
+      if (step >= 15) {
+        clearInterval(this._fade);
+        prev?.pause();
+      }
+    }, 65);
   }
 
   stopAmbient() {
-    if (this._ambient) {
-      this._ambient.pause();
-      this._ambient.currentTime = 0;
-      this._ambient = null;
-      this._ambientName = null;
+    clearInterval(this._fade);
+    for (const audio of Object.values(this._cache)) {
+      if (audio.loop) audio.pause();
     }
+    this._ambient = null;
+    this._ambientName = null;
   }
 }
