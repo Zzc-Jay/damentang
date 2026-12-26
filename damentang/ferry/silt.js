@@ -1,4 +1,6 @@
-import {rooms,items,evidence,fragments,targets} from './silt-story.js?v=2.5.0'
+import {photo,whisper} from './story.js?v=2.6.0'
+import {clues as hallClues} from './hall-story.js?v=2.6.0'
+import {rooms,items,evidence,fragments,targets} from './silt-story.js?v=2.6.0'
 
 const slot='dmt_ferry_silt_3', root='art/silt/'
 const art=root+'window.webp', chapter='第三章　水下的家'
@@ -16,6 +18,7 @@ function restore(data){
   if(!data||!['paper','memory'].includes(data.decision)||!['name','knock'].includes(data.via))return null
   const state=fresh()
   for(const k of Object.keys(state))if(typeof data[k]===typeof state[k])state[k]=data[k]
+  if(typeof data.inherited==='boolean')state.inherited=data.inherited
   if(!Object.hasOwn(rooms,state.place))state.place='loft'
   if(!Object.hasOwn(endings,state.promise))state.promise=''
   if(!/^[01]{4}$/.test(state.mirrors))state.mirrors='1100'
@@ -91,6 +94,7 @@ export function createSilt(ui){
   }
   function begin(source){
     t=fresh()
+    t.inherited=source===prior()
     for(const k of ['via','decision','photo','light','proof','confronted'])t[k]=source[k]??t[k]
     resume()
   }
@@ -105,6 +109,7 @@ export function createSilt(ui){
     para('“回来得正好。你帮我看看，哪条是你的？”')
     para(t.decision==='paper'?'我举起带来的原页。爷爷隔着窗子摇摇头。“纸上那两个字，姑姑认得。你呢？”':'我说，原页留给姐姐了。爷爷往我身后张望。“那她让你捎什么话没有？”')
     para(t.via==='knock'?'我敲了两短一长。长的那声还没完，窗里的人就不见了。':'我正要报名字，爷爷先把食指竖在了唇边。再一眨眼，窗里空了。')
+    para('爷爷刚才还在这儿。我得弄清他为什么要我认裙子，才能接他回家。','muted')
     act('翻进老屋',()=>{t.entered=true;save();close();$('location').focus()},'enter-loft')
   }
   function inventory(){
@@ -200,16 +205,17 @@ export function createSilt(ui){
     if(t.day&&!['rule','end'].includes(next))return ['回雨夜，'+targets[next][0],'镜里的东西碰不到。','点「换景」再选「回到雨夜」。']
     return targets[next]
   }
+  function question(){
+    if(!t.pin)return '哪条裙子是我的？'
+    if(!t.lit)return '能再看一眼涨水前的老街吗？'
+    if(!t.drained)return '怎样才能让淹街退水？'
+    if(!t.jar)return '爷爷想从灶下捞出什么？'
+    if(!t.heard)return '那晚到底发生了什么？'
+    return t.answer?'姐姐在等我说什么？':'爷爷为什么一直没回家？'
+  }
+  const goal=()=>ui.reader.quiet()?question():target()[0]
   function hint(){
-    const [title,tip,answer]=target()
-    modal(title,'第三章　/　当前线索')
-    para(tip)
-    act('再给一点提示',()=>{
-      para(answer,'clue')
-      $('choices').replaceChildren()
-      act('明白了')
-    },'more')
-    act('自己想想',close,'thinking','')
+    ui.reader.hint(question(),target())
   }
   function shift(){
     forgetHeld()
@@ -229,7 +235,7 @@ export function createSilt(ui){
       list.append(b)
     }
     copy.append(list)
-    para(target()[0],'muted')
+    para(goal(),'muted')
     if(t.lit)act(t.day?'回到雨夜':'看晴影',shift,'change-light')
   }
   function show(title,text,detail,tag=chapter){
@@ -300,7 +306,7 @@ export function createSilt(ui){
       para('爷爷不让我拆错线。先找找姑母裁衣服的纸样。','muted')
       return act('先不碰',close,'ok')
     }
-    para('纸样上说，姐姐的裙子照净长裁。我的，要留出长高的余地。','muted')
+    if(!ui.reader.quiet())para('纸样上说，姐姐的裙子照净长裁。我的，要留出长高的余地。','muted')
     act('挑开左裙',()=>{
       sound.play('cord');change('pin')
       modal('一枚铜销','老屋二楼　/　裙脚')
@@ -384,7 +390,7 @@ export function createSilt(ui){
       })
     }
     copy.append(field);draw()
-    para('窗照阶数 · 桥照洞数 · 灶照锅耳\n晴影手记　'+['steps','arch','burner'].map((id,i)=>names[i]+' '+(t[id]?'312'[i]:'？')).join('　'),'muted')
+    if(!ui.reader.quiet())para('窗照阶数 · 桥照洞数 · 灶照锅耳\n晴影手记　'+['steps','arch','burner'].map((id,i)=>names[i]+' '+(t[id]?'312'[i]:'？')).join('　'),'muted')
     if(!t.low)act('复位',()=>{t.teeth='222';save();error('');draw()},'reset-bars','')
     if(t.low)return act('关闸蓄水',()=>{t.low=false;change();sound.play('water');close();toast('水又漫过窗下的台阶。')},'refill')
     act('转轮放水',()=>{
@@ -423,7 +429,7 @@ export function createSilt(ui){
     act('全部取下',()=>{t.order='';draw();error('');save()},'undo-splice','')
     act('接好播放',()=>{
       if(t.order.length!==3)return error('还有散带没放进去。')
-      if(t.order!=='201')return error('接头翘了起来。带头在左，燕尾只能接燕尾。')
+      if(t.order!=='201')return error(ui.reader.quiet()?'接头翘了起来。':'接头翘了起来。带头在左，燕尾只能接燕尾。')
       change('heard');sound.play('play');sound.play('wind',{delay:.3,gain:.48})
       playback()
     },'join-tape')
@@ -450,7 +456,7 @@ export function createSilt(ui){
       change('answer')
       modal(evidence.answer[0],'老屋　/　隔窗说话','crossing voyage sill')
       for(const line of evidence.answer[1].split('\n\n'))para(line)
-      para('窗子轻轻合上。玻璃上映着我一个人。桥下那盏灯，灭了又亮。')
+      para('我伸手去拉他，指尖碰到的只有玻璃。窗外的水一晃，爷爷的影子就散了。他还在桥下守门。')
       act('去桥下',()=>{t.day=false;explore('lane');threshold()},'under-bridge')
       act('再看看',close,'wait','')
     },'ask-return')
@@ -466,7 +472,7 @@ export function createSilt(ui){
     modal('灯照到的最后一级','第三章　/　桥下','crossing voyage depth')
     para('爷爷的鞋整齐地摆在石阶上。门后有个女孩在数。')
     para(t.via==='knock'?'“一、二……”\n第三下迟迟没有落下来。她把那一下留给了我。':'“一个曾禾，两个曾禾……”\n我终于听出了第二声里，那一点没忍住的笑。')
-    para(t.vow?'信和合照都在我手里。我知道她想让我怎么做。':'镜里还有没看过的旧物。可以再看看老屋的枕头和闸房的簿子。','muted')
+    if(!ui.reader.quiet())para(t.vow?'信和合照都在我手里。我知道她想让我怎么做。':'镜里还有没看过的旧物。可以再看看老屋的枕头和闸房的簿子。','muted')
     para('选好就下到塘底。这个约定会带进终章。','muted')
     act('我来叫她的名字',()=>decide('call'),'promise-call')
     act('我等她先开口',()=>decide('listen'),'promise-listen','')
@@ -490,8 +496,7 @@ export function createSilt(ui){
     act('回到标题',cover,'finish','')
     act('进入第四章',ui.fourth.next,'next-fourth')
   }
-  function notes(done=false){
-    modal('过水手记','第三章　/　水下的家','',done)
+  function sources(){
     const rows=[['从祠堂带来的',[
       t.via==='name'?'我在船上报了姓名。':'我在船上敲了暗号。',
       t.decision==='paper'?'原页跟着我。':'原页留在红椅子上。',
@@ -500,21 +505,23 @@ export function createSilt(ui){
       t.proof?'领饭联写着，晚钟头响，阿满人在祠堂。':'',
       t.confronted?'姑母亲口承认，替阿满按了印。':''
     ].filter(Boolean).join('\n')]]
+    if(t.proof)rows.push(hallClues.proof)
+    if(t.photo)rows.push(['带来的旧照',photo,'snapshot'])
+    if(t.light)rows.push(['童票里的秘密',whisper,'drawing'])
     for(const [k,note] of Object.entries(evidence))if(t[k])rows.push(note)
     if(t.promise)rows.push(['在门前许下的约定',endings[t.promise]])
-    para(t.lit?'晴影只能看。点「换景」切换晴雨。':'有的东西，得等天晴才看得见。','muted')
-    for(const [title,body,detail] of rows.reverse()){
-      const line=node('details')
-      line.append(node('summary',title))
-      if(detail)plate(detail,line)
-      line.append(node('p',body))
-      copy.append(line)
-    }
+    return rows.reverse()
+  }
+  function notes(done=false){
+    modal('过水手记','第三章　/　水下的家','notebook',done)
+    if(!ui.reader.quiet())para(t.lit?'晴影只能看。点「换景」切换晴雨。':'有的东西，得等天晴才看得见。','muted')
+    ui.reader.notebook(copy,sources())
     act(done?'回到章末':'合上手记',done?()=>finale(false):close,'fold-notes')
   }
   return {entry,next,replace,resume,save,complete,art,chapter,title,label,travel,visit,select,scene,available,inventory,icon,hint,notes,
+    linked:()=>t?.inherited!==false&&!!prior()&&['via','decision','light','photo','confronted','proof'].every(k=>prior()[k]===t[k]),
     completedState:()=>t?.promise?t:null,
     question:'两条裙子，哪条才是我的？',
     active:()=>!!t?.active,started:()=>!!t,deactivate(){if(t?.active){t.active=false;save()}},
-    item:id=>items[id][1],place:()=>t.place,move(place){t.place=place},goal:()=>target()[0]}
+    item:id=>items[id][1],place:()=>t.place,move(place){t.place=place},sources,goal}
 }

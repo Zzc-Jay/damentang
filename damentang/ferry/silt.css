@@ -14,10 +14,10 @@ dialog.sill .rim:before{background-position:75% 32%}
 .plate:is(.hem-close,.pin-close){background-image:url(../art/silt/hem.webp)}
 .plate:is(.tin-close,.mirror-close){background-image:url(../art/silt/instrument.webp)}
 .plate:is(.jar-close,.cut-close){background-image:url(../art/silt/voices.webp)}
-#copy .plate:is(.pin-close,.cut-close,.mirror-close){background-position:center 99.5%}
+:is(#copy,#ref-list) .plate:is(.pin-close,.cut-close,.mirror-close){background-position:center 99.5%}
 .plate:is(.pattern-close,.mail-close){background-image:url(../art/silt/paper.webp)}
-#copy .plate.mail-close{background-position:center 99.5%}
-@media(max-width:470px){#game.third ~ dialog #copy .plate{margin-inline:0}}
+:is(#copy,#ref-list) .plate.mail-close{background-position:center 99.5%}
+@media(max-width:470px){#game.third ~ dialog :is(#copy,#ref-list) .plate{margin-inline:0}}
 .duty-date{
   position:absolute;left:46%;top:76%;font:500 1.28cqw/1 KaiTi,STKaiti,var(--serif);
   letter-spacing:.16em;transform:rotate(1deg) skewX(-12deg);color:#352217ab;pointer-events:none;
@@ -79,10 +79,10 @@ dialog.sill .rim:before{background-position:75% 32%}
 .splices strong{font-weight:400;color:#ffe4b7}
 .splices small{font-size:14px;color:#ece3ce;letter-spacing:0}
 @media(min-height:681px){
-  #copy .plate.cut-close{max-width:342px;margin:14px auto 0}
+  :is(#copy,#ref-list) .plate.cut-close{max-width:342px;margin:14px auto 0}
 }
 @media(max-height:680px) and (orientation:landscape){
-  #copy .plate.cut-close{width:39%;margin-bottom:10px}
+  :is(#copy,#ref-list) .plate.cut-close{width:39%;margin-bottom:10px}
   .splices{grid-template-columns:repeat(3,minmax(0,1fr))}
   .splices button{font-size:13px;padding:6px;grid-template-columns:15px minmax(0,1fr);gap:0 4px}
   .splices small{font-size:12px}

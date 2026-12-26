@@ -15,7 +15,7 @@
 .plate:is(.page-detail,.stamp-detail){background-image:url(../art/dawn/seal.webp)}
 .plate:is(.fare-detail,.ink-detail){background-image:url(../art/dawn/book.webp)}
 .plate:is(.boats-detail,.dresses-detail){background-image:url(../art/dawn/return.webp)}
-#copy .plate:is(.bar-detail,.stamp-detail,.ink-detail,.dresses-detail){background-position:center 99.5%}
+:is(#copy,#ref-list) .plate:is(.bar-detail,.stamp-detail,.ink-detail,.dresses-detail){background-position:center 99.5%}
 dialog.ferryman{--passage:url(../art/dawn/ferryman.webp)}
 dialog.face{--passage:url(../art/dawn/sister.webp)}
 dialog.call-sheet{--passage:url(../art/dawn/quay.webp)}
@@ -105,7 +105,7 @@ dialog.end-home{--passage:url(../art/dawn/home.webp)}
   #panel:has(.knock-line) #choices{clear:both}
 }
 @media(max-width:470px){
-  #game.fourth ~ dialog #copy .plate,#panel.gallery #copy .plate{margin-inline:0}
+  #game.fourth ~ dialog :is(#copy,#ref-list) .plate,#panel.gallery :is(#copy,#ref-list) .plate{margin-inline:0}
   #panel:has(.knock-line) #choices button{padding-inline:9px}
   #panel.end-leaf .last-lines{padding-block:4px;font-size:16px}
 }

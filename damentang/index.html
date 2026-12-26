@@ -17,11 +17,12 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preload" as="image" href="art/reed/key.webp" fetchpriority="high">
   <link rel="preload" as="font" href="fonts/title.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="ferry/style.css?v=2.5.0">
-  <link rel="stylesheet" href="ferry/hall.css?v=2.5.0">
-  <link rel="stylesheet" href="ferry/materials.css?v=2.5.0">
-  <link rel="stylesheet" href="ferry/silt.css?v=2.5.0">
-  <link rel="stylesheet" href="ferry/dawn.css?v=2.5.0">
+  <link rel="stylesheet" href="ferry/style.css?v=2.6.0">
+  <link rel="stylesheet" href="ferry/hall.css?v=2.6.0">
+  <link rel="stylesheet" href="ferry/materials.css?v=2.6.0">
+  <link rel="stylesheet" href="ferry/silt.css?v=2.6.0">
+  <link rel="stylesheet" href="ferry/dawn.css?v=2.6.0">
+  <link rel="stylesheet" href="ferry/reader.css?v=2.6.0">
 </head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -52,7 +53,7 @@
         <p class="line" id="question">两张船票，怎么只上来一个人？</p>
         <button class="fare" id="play"><svg aria-hidden="true"><use href="#boat"/></svg><span>开始游戏</span><i aria-hidden="true">→</i></button>
         <small id="where"></small>
-        <div class="extra"><button id="restart" hidden>重新开始</button><button id="chapters">选章</button><button id="help">玩法说明</button></div>
+        <div class="extra"><button id="restart" hidden>重新开始</button><button id="chapters">选章</button><button id="reading">阅读设置</button><button id="help">玩法说明</button></div>
       </div>
       <footer><span><svg aria-hidden="true"><use href="#headset"/></svg>建议佩戴耳机</span><span>重制版 · 全四章</span></footer>
       <noscript>请在浏览器中启用 JavaScript 以开始游戏。</noscript>
@@ -92,16 +93,22 @@
     </section>
     <dialog id="panel" aria-labelledby="heading">
       <div class="rim">
-        <div class="cap"><span id="tag"></span><button aria-label="关闭" id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+        <div class="cap"><span id="tag"></span><button id="peek" hidden>查手记</button><button aria-label="关闭" id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
         <h2 id="heading" tabindex="-1"></h2>
         <div id="copy"></div>
         <p role="status" id="feedback"></p>
         <div id="choices"></div>
       </div>
     </dialog>
+    <dialog id="reference" aria-labelledby="ref-heading">
+      <div class="rim">
+        <div class="cap"><h2 id="ref-heading" tabindex="-1">随身手记</h2><button id="back-to-puzzle">返回现场</button></div>
+        <div id="ref-list"></div>
+      </div>
+    </dialog>
     <div id="toast" role="status"></div>
     <p id="unsaved" role="alert" hidden>浏览器无法保存进度，请不要关闭页面。</p>
   </main>
-  <script type="module" src="ferry/main.js?v=2.5.0"></script>
+  <script type="module" src="ferry/main.js?v=2.6.0"></script>
 </body>
 </html>

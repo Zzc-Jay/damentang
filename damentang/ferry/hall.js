@@ -1,4 +1,5 @@
-import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.5.0'
+import {photo,whisper} from './story.js?v=2.6.0'
+import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.6.0'
 
 const slot='dmt_ferry_hall_2'
 const chapter='第二章　/　祠堂里的空椅'
@@ -13,6 +14,7 @@ function restore(data){
   if(!data||!['name','knock'].includes(data.via))return null
   const h=newState(data.via)
   for(const key of Object.keys(h))if(typeof data[key]===typeof h[key])h[key]=data[key]
+  if(typeof data.inherited==='boolean')h.inherited=data.inherited
   if(!Object.hasOwn(rooms,h.place))h.place='hall'
   for(const [key,max] of Object.entries({arrival:2,depth:9,column:2,row:4})){
     if(!Number.isInteger(h[key])||h[key]<0||h[key]>max)h[key]=0
@@ -122,16 +124,16 @@ export function createHall(ui){
     return 'art/mineral/'+h.place+'.webp'
   }
   const target=()=>Object.keys(hints).find(id=>!h[id])||'end'
+  function question(){
+    if(!h.seat)return '谁该坐在中间？'
+    if(!h.chest)return '戏台上藏着什么？'
+    if(!h.well)return '爷爷藏起的原页在哪儿？'
+    if(!h.joined)return '原页上到底写了什么？'
+    return '晚钟响时，谁在老屋？'
+  }
+  const goal=()=>ui.reader.quiet()?question():hints[target()][0]
   function hint(){
-    const [title,tip,answer]=hints[target()]
-    modal(title,'第二章　/　当前线索')
-    para(tip)
-    act('再给一点提示',()=>{
-      para(answer,'clue')
-      $('choices').replaceChildren()
-      act('明白了')
-    },'more')
-    act('自己想想',close,'thinking','')
+    ui.reader.hint(question(),hints[target()])
   }
   function travel(){
     modal('穿过天井','第二章　/　换景')
@@ -144,7 +146,7 @@ export function createHall(ui){
       list.append(b)
     }
     copy.append(list)
-    para(hints[target()][0],'muted')
+    para(goal(),'muted')
   }
   function chapters(){
     modal('选章','大门塘　/　借名')
@@ -168,6 +170,7 @@ export function createHall(ui){
     ui.fourth.entry(entry)
     copy.append(list)
     para('各章独立存档。可直接试玩，也可接续上一章的决定。','muted')
+    act('回看序章',()=>ui.recap(chapters),'recap','')
     if(ui.fourth.hasCollection())act('结局册',()=>ui.fourth.gallery(chapters),'gallery')
     if(ui.fourth.started())act('重玩第四章',ui.fourth.replace,'reset-four','')
     if(ui.third.started())act('重玩第三章',ui.third.replace,'reset-three','')
@@ -201,6 +204,7 @@ export function createHall(ui){
   }
   function begin(via,inherit=false){
     h=newState(via,inherit&&first().photo,via==='knock'||(inherit&&first().light))
+    h.inherited=inherit
     resume()
   }
   function resume(){
@@ -218,6 +222,7 @@ export function createHall(ui){
     modal(h.arrival?'门里门外':t.title,'第二章　/　'+(h.via==='name'?'正门':'侧门'),'crossing '+(h.via==='name'?'aunt':'empty'),true)
     if(!h.arrival){
       para(t.text)
+      para('我要拿到老屋钥匙，去找爷爷。先弄清这三把椅子该怎么摆。','muted')
       act(t.ask,()=>{h.arrival=1;h.asked=true;save();arrival()},'ask-entry')
       act('先进祠堂',inside,'enter-hall','')
     }else{
@@ -313,7 +318,7 @@ export function createHall(ui){
     if(!h.altar)return show('三把椅子','三个椅背上各嵌着一块能卸下的木牌。供桌的香炉下露出半张座次单。')
     if(h.seat)return clue('seat')
     modal('谁坐中席？','正厅　/　排座')
-    para('面朝供桌，鲤不居中，梅与鲤挨着，燕在梅的左边。')
+    if(!ui.reader.quiet())para('面朝供桌，鲤不居中，梅与鲤挨着，燕在梅的左边。')
     const table=row('seat-row')
     let picked=-1
     const btns=stage.map((label,i)=>{
@@ -340,7 +345,7 @@ export function createHall(ui){
     draw()
     para('先选一块木牌，再点另一块互换。','muted')
     act('落座',()=>{
-      if(h.order!=='021')return error(h.order[1]==='1'?'水里的那位不肯坐中席。':h.order.indexOf('0')>h.order.indexOf('2')?'燕该在梅的左边。':'梅得紧挨着鲤。')
+      if(h.order!=='021')return error(ui.reader.quiet()?'三把椅子没有排好。':h.order[1]==='1'?'水里的那位不肯坐中席。':h.order.indexOf('0')>h.order.indexOf('2')?'燕该在梅的左边。':'梅得紧挨着鲤。')
       set('seat');sound.play('bolt')
       show('红椅下的暗屉',clues.seat[1]+'\n\n一枚方孔摇柄掉在脚边，木把上刻着「开戏」。','handle')
     },'sit')
@@ -350,7 +355,7 @@ export function createHall(ui){
     if(!h.mounted)return show('转不动的影杆','三个小把手都锈死了。台板下有个方榫，空着一只总摇柄。\n\n「排过席，才开戏。」')
     if(!h.bill)return show('空戏台','摇柄接上了。布幕上的影子都挤在窗前。\n\n先读读柱上的戏单，找出亮相的位置。')
     modal('牵一发，动双影','临水戏台　/　三联轴')
-    para('燕归高檐，鲤沉水底，梅影停窗。')
+    if(!ui.reader.quiet())para('燕归高檐，鲤沉水底，梅影停窗。')
     const scr=row('silk-screen')
     const ticks=node('div','','ticks')
     for(const level of [...levels].reverse())ticks.append(node('span',level))
@@ -378,7 +383,7 @@ export function createHall(ui){
     para('每转一轴，两道影子各升一层。到了檐，再转就回到水面。','muted')
     reset('复位',()=>{h.heights='111';draw()})
     act('挑亮灯芯',()=>{
-      if(h.heights!=='201')return error('影子没有对上。'+['燕还没归檐。','鲤还没潜入水里。','梅还没回窗前。'][[...h.heights].findIndex((x,i)=>x!=='201'[i])])
+      if(h.heights!=='201')return error(ui.reader.quiet()?'影子没有对上。':'影子没有对上。'+['燕还没归檐。','鲤还没潜入水里。','梅还没回窗前。'][[...h.heights].findIndex((x,i)=>x!=='201'[i])])
       set('shadow');sound.play('bamboo')
       show('幕后的唱本',clues.shadow[1]+'\n\n幕布上映出两只小手。一只握着鼓槌，一只替她捂着耳朵。',null,'临水戏台　/　影窗','puppet')
     },'light-stage')
@@ -392,7 +397,7 @@ export function createHall(ui){
       const cell=node('span',names[id])
       cell.prepend(figure(id));score.append(cell)
     }
-    para('鲤跃两声鼓，燕过一声板，梅落空一拍。')
+    if(!ui.reader.quiet())para('鲤跃两声鼓，燕过一声板，梅落空一拍。')
     const beats=row('beat-row')
     beats.setAttribute('aria-live','polite')
     function draw(){
@@ -415,7 +420,7 @@ export function createHall(ui){
     act('退一拍',()=>{h.beats=h.beats.slice(0,-1);save();error('');draw()},'undo','')
     act('落拍',()=>{
       if(h.beats.length!==5)return error('还差'+(5-h.beats.length)+'拍。')
-      if(h.beats!=='鼓鼓板歇板')return error('第'+(1+[...h.beats].findIndex((ch,i)=>ch!=='鼓鼓板歇板'[i]))+'拍没合上。再看看戏单。')
+      if(h.beats!=='鼓鼓板歇板')return error(ui.reader.quiet()?'鼓板没有合上。':'第'+(1+[...h.beats].findIndex((ch,i)=>ch!=='鼓鼓板歇板'[i]))+'拍没合上。再看看戏单。')
       ;[...h.beats].forEach((ch,i)=>play(ch,i*.39,i+6))
       set('drum');sound.play('latch',{delay:1.93})
       show('有人接了下半场','我收了鼓槌，台下却接着打完了这五拍。\n\n右手边传来一声轻响。扣在戏箱上的铜环，自己松开了。',null,'临水戏台　/　鼓板','drum')
@@ -426,7 +431,7 @@ export function createHall(ui){
     if(!h.rig)return show('井沿有两道槽','底下闪了一下，像是铜环。井沿磨得光滑，一道槽担线轴，一道槽放钩。')
     if(!h.map||!h.staff)return show('井深不见底','井沿下有西、中、东三道竖槽。先查旧水道图和柱上水尺，免得铜爪卡住。')
     modal('暗井取筒','族谱房　/　一结一尺')
-    para('井沿高十尺，旧洪痕高八尺。筒环在洪痕下三尺，铁钉在中槽，筒在钉东一槽。')
+    para(ui.reader.quiet()?'对照图和水尺，选槽，放线，再收钩。':'井沿高十尺，旧洪痕高八尺。筒环在洪痕下三尺，铁钉在中槽，筒在钉东一槽。')
     const cut=row('shaft')
     const rope=node('div','','drop')
     rope.append(icon('line'));cut.append(rope)
@@ -478,9 +483,9 @@ export function createHall(ui){
     const recap=node('details')
     recap.append(node('summary','比对三份笔记'))
     for(const k of ['seat','bill','well'])recap.append(node('p',clues[k][1].split('\n')[0]))
-    copy.append(recap)
+    if(!ui.reader.quiet())copy.append(recap)
     act('开匣',()=>{
-      if(h.seals!=='210')return error('「'+captions[[...h.seals].findIndex((n,i)=>n!=='210'[i])]+'」的花纹还没对上。')
+      if(h.seals!=='210')return error(ui.reader.quiet()?'印匣没有打开。':'「'+captions[[...h.seals].findIndex((n,i)=>n!=='210'[i])]+'」的花纹还没对上。')
       set('box');sound.play('latch');inspect('mirror')
     },'unseal')
   }
@@ -510,14 +515,15 @@ export function createHall(ui){
       modal('名字领走了','族谱房　/　镜中合页','letter')
       plate('signature')
       para(clues.joined[1])
-      para('有人在门边收伞。姑母说，“看好了，最后一行的日期。”')
+      para('我盯着纸上的两个名字。原来那晚背我下船的，是我姐姐曾满。后来，她得借我的名字才能领到饭。')
+      para('门口传来收伞的声音。姑姑说，“再看看最后一行。你姐是哪天把名字领回去的？”')
       act('去找姑母',()=>{explore('hall');witness()},'find-aunt')
       act('再查一查',close,'investigate','')
     },'press-sheet')
   }
   function compare(){
     modal('钟声只响过一次','可选旁证　/　对证')
-    para('祠堂和老屋隔了半里水路。哪两张纸把阿满记在了同一时刻的两个地方？')
+    para(ui.reader.quiet()?'姑姑的说法里有个漏洞。哪两份记录能证明？':'祠堂和老屋隔了半里水路。哪两张纸把阿满记在了同一时刻的两个地方？')
     const records=[
       ['避水簿','十八 · 清早　曾禾领双份粥'],
       ['油纸原页','廿九 · 晚钟头响　曾满在老屋按印'],
@@ -532,7 +538,8 @@ export function createHall(ui){
         else h.evidence=(h.evidence+id).slice(-2)
         sound.play('slip');error('');draw();save()
       },'','record-'+id)
-      b.append(node('span',title),node('small',body))
+      b.append(node('span',title))
+      if(!ui.reader.quiet())b.append(node('small',body))
       list.append(b)
       return b
     })
@@ -541,26 +548,26 @@ export function createHall(ui){
     act('再听一遍',witness,'listen-back','')
     act('请姑母解释',()=>{
       if(h.evidence.length<2)return error('请选两份记录。')
-      if(!['13','31'].includes(h.evidence))return error('还差一份也记下了晚钟的凭据。')
+      if(!['13','31'].includes(h.evidence))return error(ui.reader.quiet()?'这两份记录能同时成立。':'还差一份也记下了晚钟的凭据。')
       h.confronted=true;sound.play('unfold');witness()
     },'challenge')
   }
   function testimony(){
-    return h.confronted?'我把领饭联压在谱页上。\n\n“姑，晚钟头一声，阿满在祠堂。那在老屋按手印的是谁？”\n\n姑母把手缩到袖子里。\n\n“我。你爷爷只肯借十二天。第十二天灯还没灭，我就替她把名领了。打那以后，你姐姐每次进门，狗都不叫了。”':
-      '“七月廿九，阿满自己回老屋领的名字。”\n\n姑母拿起那只空碗，用指头沿着碗口抹了一圈。\n\n“以后呢？”\n\n“以后……饭就只消煮一份了。”'
+    return h.confronted?'我把领饭联压在谱页上。\n\n“姑，晚钟头一声，阿满在祠堂。那在老屋按手印的是谁？”\n\n姑母把手缩到袖子里。\n\n“是我。那晚水漫过桥了，她过不来。你爷爷说只能借十二天。我怕误了时辰，就替她按了。”':
+      '“七月廿九，阿满自己回老屋领的名字。”\n\n姑母拿起那只空碗，用指头沿着碗口抹了一圈。\n\n“那我姐后来去哪儿了？”\n\n“后来……我每天只煮一份饭。”'
   }
   function witness(){
     set('witness')
     modal(h.confronted?'领饭的人，领名的人':'第十二天','第二章　/　姑母的证词','crossing aunt')
     para(testimony())
-    if(!h.proof)para('族谱房的蓝皮簿子记着每天发出去的饭。也许还能再核一次。','muted')
+    if(!ui.reader.quiet()&&!h.proof)para('族谱房的蓝皮簿子记着每天发出去的饭。也许还能再核一次。','muted')
     if(h.proof&&!h.confronted)act('拿出证据',compare,'compare')
     act('问爷爷的下落',promise,'ask-key')
     act('再查一查',close,'investigate','')
   }
   function promise(){
     modal('一把还没生锈的钥匙','第二章　/　过水','crossing empty')
-    para('“三个月前，他又去了一趟老屋。临走把钥匙塞在我这儿，叫我等一个人。”\n\n“等谁？”\n\n'+(h.via==='name'?'“等那个还会替别人答到的。”':'“等那个听得懂第三声的。”'))
+    para('“咱们仨吃饭那天，你爷爷一放下筷子就去了老屋。这把钥匙是他留下的。他说，让我等一个人。”\n\n“等谁？”\n\n'+(h.via==='name'?'“等你呀。他说你迟早会来问，那多出来的一声是谁答的。”':'“等那个还记得怎么敲船的孩子。”'))
     para('姑母把钥匙交给我。“原页只有一张。你是要带去给他认，还是留在这里，给那孩子占个位子？”')
     para('决定会记入存档。离岸后，本轮不能回头。','muted')
     act('带走原页',()=>decide('paper'),'take-page')
@@ -584,35 +591,34 @@ export function createHall(ui){
     act('回到标题',cover,'finish','')
     act('进入第三章',ui.third.next,'next-third')
   }
-  function notes(finished=false){
-    modal('祠堂手记','第二章　/　七月十七','',finished)
+  function sources(){
     const rows=[['上岸之前',h.via==='name'?'报上姓名。姑母在正门拦住我。':'敲过两短一长。侧门后有个孩子认出了我。']]
-    if(h.photo)rows.push(['带来的旧照','爷爷给我穿鞋。船舷下还有一只拉着我衣角的小手。'])
-    if(h.light)rows.push(['童票里的秘密','敲两下短的，一下长的。这样我就知道是你。'])
+    if(h.photo)rows.push(['带来的旧照',photo,'snapshot'])
+    if(h.light)rows.push(['童票里的秘密',whisper,'drawing'])
     if(h.asked)rows.push([speech[h.via].ask,speech[h.via].answer])
     for(const [flag,entry] of Object.entries(clues)){
       if(flag==='drum'?h.chest:h[flag])rows.push(entry)
     }
     if(h.witness)rows.push(['姑母的证词',testimony()])
-    if(h.decision)rows.push(['老屋钥匙',things.key[2]+'\n'+endingTitles[h.decision]+'。'])
-    para('三房印记　'+[h.seat?'中席 · 梅':'中席 · ？',h.bill?'开场 · 鲤':'开场 · ？',h.well?'水痕 · 燕':'水痕 · ？'].join('　'),'muted')
-    for(const [title,text] of rows.reverse()){
-      const r=node('details')
-      r.append(node('summary',title))
-      if(title==='老屋钥匙')r.append(icon('key'))
-      r.append(node('p',text));copy.append(r)
-    }
+    if(h.decision)rows.push(['老屋钥匙',things.key[2]+'\n'+endingTitles[h.decision]+'。',()=>icon('key')])
+    return rows.reverse()
+  }
+  function notes(finished=false){
+    modal('祠堂手记','第二章　/　七月十七','notebook',finished)
+    if(!ui.reader.quiet())para('三房印记　'+[h.seat?'中席 · 梅':'中席 · ？',h.bill?'开场 · 鲤':'开场 · ？',h.well?'水痕 · 燕':'水痕 · ？'].join('　'),'muted')
+    ui.reader.notebook(copy,sources())
     act(finished?'回到章末':'收起手记',finished?()=>finale(false):close,'fold-notes')
   }
   return {active,save,next,resume,chapters,travel,visit,hint,notes,select,inventory,available,icon,scene,
     art:'art/mineral/vacant.webp',chapter:'第二章　祠堂里的空椅',question:'三把空椅，为什么只摆两碗饭？',
+    linked:()=>h?.inherited!==false&&first()?.reply===h?.via&&first()?.photo===h?.photo&&first()?.light===h?.light,
     completedState:()=>h?.decision?h:null,
     deactivate(){if(h){h.active=false;save()}},
     place:()=>h.place,
     move(id){h.place=id},
     label:()=>rooms[h.place].name,
     item:id=>things[id][1],
-    goal:()=>hints[target()][0],
+    sources,goal,
     title:()=>h.decision?endingTitles[h.decision]:rooms[h.place].name,
     complete:()=>!!h.decision}
 }

@@ -1,4 +1,6 @@
-import {rooms,objects,clues,notes as hints,endings,letters} from './dawn-story.js?v=2.5.0'
+import {photo,whisper} from './story.js?v=2.6.0'
+import {evidence} from './silt-story.js?v=2.6.0'
+import {rooms,objects,clues,notes as hints,endings,letters} from './dawn-story.js?v=2.6.0'
 
 const slot='dmt_ferry_dawn_4',chapter='第四章　归名'
 const img=name=>'art/dawn/'+name+'.webp'
@@ -13,6 +15,7 @@ function restore(data){
   if(!data||!['call','listen'].includes(data.promise))return null
   const d=fresh()
   for(const k in d)if(typeof d[k]===typeof data[k])d[k]=data[k]
+  if(typeof data.inherited==='boolean')d.inherited=data.inherited
   if(!Object.hasOwn(rooms,d.place))d.place='gate'
   if(!keys.includes(d.ending))d.ending=''
   if(!Number.isInteger(d.panel)||d.panel<0||d.panel>2)d.panel=0
@@ -68,6 +71,7 @@ export function createDawn(ui){
   function begin(source){
     const seen=d?.seen||[]
     d=fresh()
+    d.inherited=source===prior()
     d.seen=seen
     for(const k of ['promise','via','decision','photo','light','proof','confronted','letter','portrait','vow'])d[k]=source[k]??d[k]
     d.page=d.decision==='paper'
@@ -85,6 +89,7 @@ export function createDawn(ui){
     modal('门里的第三声',chapter+'　/　七月十七','crossing voyage depth',true)
     para(d.promise==='call'?'“你这回，数的是几个？”\n\n“两个。”\n\n“那就腾一只手出来。你攥着拳头，我怎么牵？”':'“阿禾，把鞋穿上。这回我自己走。”\n\n我把鞋穿好。她在门后也跺了跺脚，像小时候出门前要把鞋里的沙子磕干净。')
     para(d.via==='knock'?'我把指节抵在门环上。船底那只手，离我只隔着一块板。':'我把耳朵贴在门上。船里答我名字的那个人，呼吸比我快一点。')
+    para('得先和姐姐一起打开这扇门。天亮前，我们还要把爷爷接上岸。','muted')
     act('走下末一级',()=>{d.entered=true;save();close();$('location').focus()},'enter-gate')
   }
   function inventory(){
@@ -162,16 +167,18 @@ export function createDawn(ui){
     for(const k of ['pact','page','fares','count','proof','confronted','footprints','vow','warrant','stamped'])if(!d[k])return k
     return 'ready'
   }
+  function question(){
+    if(!d.met)return '门里的人要怎么和我碰头？'
+    if(!d.pact)return '为什么总得有人留下？'
+    if(!d.count)return '当年的上岸册错在哪儿？'
+    return d.stamped?'点名时，该谁来答？':'现在点名，谁会留下？'
+  }
   function goal(){
+    if(ui.reader.quiet())return question()
     return d.count&&!d.stamped?'可点名，或'+hints[target()][0]:hints[target()][0]
   }
   function hint(){
-    const [title,tip,answer]=hints[target()]
-    modal(title,chapter+'　/　当前线索')
-    para(tip)
-    if(d.count&&!d.stamped)para('现在也能拉铃点名。若要补写上岸册，还得查齐三房的证据。','muted')
-    act('再给一点提示',()=>{para(answer,'clue');$('choices').replaceChildren();act('明白了')},'more')
-    act('自己想想',close,'thinking','')
+    ui.reader.hint(question(),hints[target()],d.count&&!d.stamped?'现在也能拉铃点名。若要补写上岸册，还得查齐三房的证据。':'')
   }
   const unlocked=id=>id==='gate'||(d.met&&(id==='echo'||d.pact))
   function travel(){
@@ -279,7 +286,7 @@ export function createDawn(ui){
     modal('留给她的一拍','塘底门　/　隔门相认')
     plate('bar-detail')
     para(d.light?'我还记得童票上的暗号，两短一长。杯底的纸条多写了一句。':'杯底说，两短一长。')
-    para('「左环轻，右环沉。末了一下要空出来。你等我敲。」','muted')
+    if(!ui.reader.quiet())para('「左环轻，右环沉。末了一下要空出来。你等我敲。」','muted')
     const signal=node('div','','knock-line')
     signal.setAttribute('aria-live','polite')
     copy.append(signal)
@@ -324,7 +331,7 @@ export function createDawn(ui){
     if(!d.page||!comparing){
       modal('差了半里水路','祠堂倒影　/　梅房')
       plate('bowls');para(clues.proof[1])
-      para(d.page?'取出油纸原页，对一对碗边那道指印。':'要找出是谁替她按印，还得有红椅上的原页。','muted')
+      if(!ui.reader.quiet())para(d.page?'取出油纸原页，对一对碗边那道指印。':'要找出是谁替她按印，还得有红椅上的原页。','muted')
       return act('记下了',close,'ok')
     }
     change('confronted')
@@ -349,7 +356,7 @@ export function createDawn(ui){
       const table=node('ul','','depositions')
       for(const [id,name,yes,no] of list){
         const row=node('li')
-        row.append(node('span',name),node('span',d[id]?'已证 · '+yes:'待查 · '+no))
+        row.append(node('span',name),node('span',d[id]?'已证 · '+yes:ui.reader.quiet()?'待查':'待查 · '+no))
         table.append(row)
       }
       copy.append(table)
@@ -364,7 +371,8 @@ export function createDawn(ui){
         d.order=d.order.includes(k)?d.order.replace(k,''):d.order+k
         sound.play('bamboo');error('');save();draw()
       },'','depose-'+i)
-      b.append(node('b'),node('span',name),node('small',line))
+      b.append(node('b'),node('span',name))
+      if(!ui.reader.quiet())b.append(node('small',line))
       board.append(b)
       return b
     })
@@ -379,7 +387,7 @@ export function createDawn(ui){
     draw()
     para('船票、接岸和领饭的日期都在手记里。','muted')
     act('请三房作证',()=>{
-      if(d.order!=='120')return error(d.order.length<3?'三房还没到齐。':'廿九的晚钟，比十七那趟船晚了十二天。')
+      if(d.order!=='120')return error(d.order.length<3?'三房还没到齐。':ui.reader.quiet()?'三份证词顺序不对。':'廿九的晚钟，比十七那趟船晚了十二天。')
       modal('轮到我了','祠堂倒影　/　曾满','crossing voyage face')
       para('姑母把印泥递给我。姐姐没有接。她把凳子拉近，坐得端端正正。\n\n“姑，这回问我。”')
       para('“曾满，你愿不愿意，把当年那一笔补上？”\n\n“愿意。给我支笔。我还想写一遍我的名字。”')
@@ -393,7 +401,7 @@ export function createDawn(ui){
   }
   function ledger(){
     modal('找出少记的那一格','新桥末班　/　核票')
-    para('两张童票各有两个缺口。对照票钳下的班次表，点下面三格换字，找出漏记的位置。')
+    para(ui.reader.quiet()?'点下面三格换字，找出漏记的位置。':'两张童票各有两个缺口。对照票钳下的班次表，点下面三格换字，找出漏记的位置。')
     const strip=node('div','','slips')
     const groups=[['杨梅坑','石埠','柳湾','新桥'],['上船','上岸'],['大人','小孩']]
     const captions=['班次','登记处','乘客']
@@ -416,7 +424,7 @@ export function createDawn(ui){
     copy.append(card,strip)
     draw()
     act('对上齿口',()=>{
-      if(d.marks!=='311')return error(d.marks[0]!=='3'?'看两个缺口对应哪趟船。':d.marks[1]==='0'?'出发的时候，两张票都打过了。':'六个大人的数对得上。')
+      if(d.marks!=='311')return error(ui.reader.quiet()?'还有一处对不上。':d.marks[0]!=='3'?'看两个缺口对应哪趟船。':d.marks[1]==='0'?'出发的时候，两张票都打过了。':'六个大人的数对得上。')
       change('count')
       sound.play('rub2')
       modal('少的那一横','天亮前的渡口　/　上岸册','',true)
@@ -439,7 +447,7 @@ export function createDawn(ui){
   function roll(){
     modal('再点一次名','渡口　/　天快亮了')
     para('铃绳还在晃。老人翻到末班船的那一行。“我再念一次。谁听见自己的名字，谁就答。”')
-    para(d.stamped?'三房的印已经盖好。两个人都答了到，就能补上那一笔。':'姐妹可以各自领回名字。若想让守门人也上岸，先去取三房合印，盖在上岸册上。','muted')
+    if(!ui.reader.quiet())para(d.stamped?'三房的印已经盖好。两个人都答了到，就能补上那一笔。':'姐妹可以各自领回名字。若想让守门人也上岸，先去取三房合印，盖在上岸册上。','muted')
     para('看完结局可回到点名前，保留已找到的全部证据。','muted')
     act('再查一查',close,'not-yet','')
     act('拉铃点名',()=>{
@@ -453,7 +461,7 @@ export function createDawn(ui){
     modal('曾满','新桥末班　/　点名','crossing voyage face')
     para(d.promise==='call'?'刚才我叫过她一次。隔着门，隔了很久，她才答。':'我听见她自己报过姓名。那时候，我们中间还隔着一道门。')
     para('姐姐没出声。她望着岸上那双鞋，嘴唇动了一下。\n\n爷爷伸手去合那本册子。')
-    if(d.vow)para('信上的铅笔字还凹在纸里。“等我自己说到。”','muted')
+    if(d.vow&&!ui.reader.quiet())para('信上的铅笔字还凹在纸里。“等我自己说到。”','muted')
     act('替她答到',()=>{
       modal('把她推上岸','新桥末班　/　再想一想')
       para('姐姐靠过来。她辫梢上的头绳蹭着我的腕子。\n\n我认得这个结。只要我替她应一声，她就能出去。门后也会留下另一个人。')
@@ -569,8 +577,7 @@ export function createDawn(ui){
     }
     act('合上结局册',back,'close-gallery')
   }
-  function journal(done=false){
-    modal('过水手记',chapter+'　/　证词','',done)
+  function sources(){
     const rows=[['从桥下带来的约定',[
       d.promise==='call'?'我叫了她的名字。':'我等姐姐自己说出名字。',
       d.decision==='paper'?'原页跟着我。':'我把原页留在了椅上。',
@@ -578,23 +585,26 @@ export function createDawn(ui){
       d.photo?'旧照里，姐姐的手捏着我的衣角。':'',
       d.light?'童票暗号是两短一长。':''
     ].filter(Boolean).join('\n')]]
+    if(d.photo)rows.push(['带来的旧照',photo,'snapshot'])
+    if(d.light)rows.push(['童票里的秘密',whisper,'drawing'])
+    if(d.letter)rows.push(evidence.letter)
+    if(d.portrait)rows.push(evidence.portrait)
     for(const id of ['cord','page','fares'])if(d[id])rows.push(objects[id].slice(1))
     for(const [id,row] of Object.entries(clues))if(d[id])rows.push(row)
     if(d.stamped)rows.push(['落印','三房都在册上留了印。等各人亲口应名，才可以补写。'])
+    return rows.reverse()
+  }
+  function journal(done=false){
+    modal('过水手记',chapter+'　/　证词','notebook',done)
     if(!done)para(goal(),'muted')
-    for(const [name,body,detail] of rows.reverse()){
-      const el=node('details')
-      el.append(node('summary',name))
-      if(detail)plate(detail,el)
-      el.append(node('p',body))
-      copy.append(el)
-    }
+    ui.reader.notebook(copy,sources())
     act(done?'回到结局':'收起手记',done?()=>epilogue(d.ending,2):close,'fold-notes')
   }
-  return {entry,next,replace,resume,save,complete,chapter,title,label,travel,visit,select,scene,available,inventory,icon,hint,notes:journal,goal,
+  return {entry,next,replace,resume,save,complete,chapter,title,label,travel,visit,select,scene,available,inventory,icon,hint,notes:journal,sources,goal,
     get art(){return img(complete()?d.ending:'sister')},
     question:'这一回，到齐了吗？',
     active:()=>!!d?.active,started:()=>!!d,deactivate(){if(d?.active){d.active=false;save()}},
+    linked:()=>d?.inherited!==false&&!!prior()&&['via','decision','promise','light','photo','letter','portrait'].every(k=>prior()[k]===d[k]),
     hasCollection:()=>!!d?.seen.length,gallery,
     item:id=>objects[id][1],place:()=>d.place,move(place){d.place=place}
   }
