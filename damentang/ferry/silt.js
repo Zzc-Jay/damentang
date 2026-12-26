@@ -1,4 +1,4 @@
-import {rooms,items,evidence,fragments,targets} from './silt-story.js?v=2.4.0'
+import {rooms,items,evidence,fragments,targets} from './silt-story.js?v=2.5.0'
 
 const slot='dmt_ferry_silt_3', root='art/silt/'
 const art=root+'window.webp', chapter='第三章　水下的家'
@@ -95,6 +95,7 @@ export function createSilt(ui){
     resume()
   }
   function resume(){
+    ui.fourth.deactivate()
     t.active=true
     sound.init()
     explore(t.place)
@@ -484,9 +485,10 @@ export function createSilt(ui){
     modal(title(),'第三章　/　水下的家 · 完','crossing voyage depth',true)
     para(t.promise==='call'?'“曾满。”\n\n我第一次把姐姐的名字喊全。水从门缝里往回退。门后传来她的声音，已经和我一样大了。\n\n“阿禾，你这回，数的是几个？”':'我在爷爷的鞋旁坐下，把自己的鞋也脱了。\n\n两短，一长。\n\n“我叫曾满。”门里的人说。“阿禾，把鞋穿上。这回我自己走。”')
     para('水底还有一道门。门闩在我们这一边。')
-    para(($('unsaved').hidden?'约定已记下。':'未能保存约定。')+'第四章　归名 · 尚未开放','muted')
+    para(($('unsaved').hidden?'约定已记下。':'未能保存约定。')+'第四章　归名','muted')
     act('回看手记',()=>notes(true),'read','')
-    act('回到标题',cover,'finish')
+    act('回到标题',cover,'finish','')
+    act('进入第四章',ui.fourth.next,'next-fourth')
   }
   function notes(done=false){
     modal('过水手记','第三章　/　水下的家','',done)
@@ -511,6 +513,7 @@ export function createSilt(ui){
     act(done?'回到章末':'合上手记',done?()=>finale(false):close,'fold-notes')
   }
   return {entry,next,replace,resume,save,complete,art,chapter,title,label,travel,visit,select,scene,available,inventory,icon,hint,notes,
+    completedState:()=>t?.promise?t:null,
     question:'两条裙子，哪条才是我的？',
     active:()=>!!t?.active,started:()=>!!t,deactivate(){if(t?.active){t.active=false;save()}},
     item:id=>items[id][1],place:()=>t.place,move(place){t.place=place},goal:()=>target()[0]}

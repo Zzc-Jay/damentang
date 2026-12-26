@@ -1,4 +1,4 @@
-import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.4.0'
+import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.5.0'
 
 const slot='dmt_ferry_hall_2'
 const chapter='第二章　/　祠堂里的空椅'
@@ -165,8 +165,11 @@ export function createHall(ui){
       else next()
     })
     ui.third.entry(entry)
+    ui.fourth.entry(entry)
     copy.append(list)
     para('各章独立存档。可直接试玩，也可接续上一章的决定。','muted')
+    if(ui.fourth.hasCollection())act('结局册',()=>ui.fourth.gallery(chapters),'gallery')
+    if(ui.fourth.started())act('重玩第四章',ui.fourth.replace,'reset-four','')
     if(ui.third.started())act('重玩第三章',ui.third.replace,'reset-three','')
     if(h)act('重玩第二章',()=>replacement(),'reset-two','')
     if(s)act('重玩第一章',ui.restartFirst,'reset-one','')
@@ -201,6 +204,7 @@ export function createHall(ui){
     resume()
   }
   function resume(){
+    ui.fourth.deactivate()
     ui.third.deactivate()
     h.active=true
     save()

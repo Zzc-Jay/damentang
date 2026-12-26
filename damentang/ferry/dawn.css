@@ -1,0 +1,125 @@
+/* 归名，与前章共用木、纸、布的材质与场景舞台。 */
+#game.fourth #location:before{content:'肆'}
+#game.fourth .spot[data-spot=ring] i{left:76%}
+#game.fourth .spot[data-spot=cord] i{left:32%;top:25%}
+#game.fourth .spot[data-spot=bar] i{top:37%}
+#game.fourth .spot[data-spot=bowl] i{left:42%}
+#game.fourth .spot:is([data-spot=seat],[data-spot=drum],[data-spot=left]) i{top:69%}
+#game.fourth .spot[data-spot=altar] i{top:74%}
+#game.fourth .spot[data-spot=ink] i{top:31%;left:60%}
+#game.fourth .spot[data-spot=bell] i{top:38%}
+#cover.fourth #painting{object-position:74% 37%}
+#cover.fourth .shadows{background:linear-gradient(90deg,#02060a99,transparent 60%),linear-gradient(#020406ab,transparent 20%,transparent 72%,#0205069f)}
+.memento{background-image:url(../art/dawn/items.webp);background-size:200% 200%}
+.plate:is(.tie-detail,.bar-detail){background-image:url(../art/dawn/cord.webp)}
+.plate:is(.page-detail,.stamp-detail){background-image:url(../art/dawn/seal.webp)}
+.plate:is(.fare-detail,.ink-detail){background-image:url(../art/dawn/book.webp)}
+.plate:is(.boats-detail,.dresses-detail){background-image:url(../art/dawn/return.webp)}
+#copy .plate:is(.bar-detail,.stamp-detail,.ink-detail,.dresses-detail){background-position:center 99.5%}
+dialog.ferryman{--passage:url(../art/dawn/ferryman.webp)}
+dialog.face{--passage:url(../art/dawn/sister.webp)}
+dialog.call-sheet{--passage:url(../art/dawn/quay.webp)}
+dialog.end-watch{--passage:url(../art/dawn/watch.webp)}
+dialog.end-pair{--passage:url(../art/dawn/pair.webp)}
+dialog.end-home{--passage:url(../art/dawn/home.webp)}
+#panel.end-art{width:min(94vw,1120px)}
+#panel.end-art .rim{min-height:min(50vw,590px);display:flex;flex-direction:column;justify-content:center}
+#panel.end-art .cap{justify-content:flex-start}
+#panel.end-art #choices{justify-content:flex-start}
+@media(min-width:901px) and (min-height:601px){
+  #panel.end-art{background:linear-gradient(90deg,#080f16fa 4%,#080f16dc 34%,transparent 55%),var(--passage) 74% center/cover}
+  #panel.end-art .rim{padding-right:58%}
+  #panel.end-home .rim{padding-right:61%}
+}
+#panel.end-leaf{
+  background:linear-gradient(0deg,#090e13f5 4%,#0a1015cd 82%,#14151fbd),url(../art/dawn/quay.webp) center/cover;
+  width:min(580px,94vw)
+}
+#panel.end-leaf .rim{padding:20px clamp(12px,4vw,34px) 26px;text-align:center}
+.end-leaf .cap,.end-leaf #choices{justify-content:center;margin-right:0}
+.end-leaf #choices{gap:8px}
+#panel.end-leaf #choices button{padding-inline:12px}
+#panel.end-leaf .last-lines{padding:12px 0 18px;color:#f0e1cb;line-height:2.1;font-size:clamp(16px,2vw,19px)}
+#panel.end-leaf #heading{letter-spacing:.28em;text-indent:.28em}
+#panel.gallery .passage:disabled{box-shadow:none;border-color:#84735f;background:linear-gradient(#18191c99,#13171ae0),var(--cloth)}
+.gallery .passage:disabled small{color:#e2cfc0}
+#panel.gallery .passage{background-position:75% 35%}
+#panel:has(#chapter-four) .passage{min-height:clamp(68px,10vh,105px);padding-block:6px}
+#panel:has(#chapter-four) .passages{gap:7px;margin-top:12px}
+#panel:has(#chapter-four) #choices{margin-top:14px;gap:7px}
+#panel:has(#chapter-four) #choices button{padding-inline:11px}
+.knock-line,.roll-sheet,.slips,.evidence-order,.depositions{margin:14px 0 0}
+.knock-line{border-block:1px solid #8466488f;text-align:center;padding:9px 0;color:#f4d2a0;letter-spacing:.18em}
+.depositions{list-style:none;padding:0}
+.depositions li{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:14px;padding:6px 0;font-size:15px}
+.depositions li span:first-child{color:var(--honey);width:4em}
+.evidence-order{display:grid;gap:8px}
+.evidence-order button{
+  display:grid;grid-template-columns:40px 3em 1fr;gap:10px;text-align:left;
+  padding:10px 6px;color:#f7e8d3;border:1px solid #9b835b;letter-spacing:.03em;
+  background:linear-gradient(#171917af,#13141399),var(--oak)
+}
+.evidence-order button[aria-pressed=true]{background:linear-gradient(#521c13a3,#4f1b159c),var(--cloth);border-color:#e8bd85}
+.evidence-order small{font-size:14px}
+.evidence-order b{font:500 20px/1.6 KaiTi,STKaiti,var(--serif);text-align:center;border-right:1px solid #b79671;color:#f6cd90}
+.roll-sheet{
+  display:grid;padding:16px 8px;text-align:center;color:#3b241a;
+  background:linear-gradient(#e6d5b386,#e0c49d9c),var(--sheet),#d8c09a;
+  box-shadow:inset 0 0 0 5px #c0996f66,inset 0 0 0 6px #773d3675;
+}
+.roll-sheet span{font-size:14px;margin-bottom:6px;letter-spacing:0}
+.roll-sheet strong{font:500 19px/1.8 KaiTi,STKaiti,var(--serif)}
+.slips,.amend-sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slips button,.amend-sheet button{flex-direction:column;gap:3px;padding:10px 0}
+.slips button{background:linear-gradient(#14161599,#16181ab3),var(--oak);color:#f3d4a9;border:1px solid #9c7b56}
+.slips strong{font-size:18px;font-weight:400}
+.slips small{color:#d4c9b7;font-size:13px;letter-spacing:.08em}
+.amend-sheet button{color:#362319;border-left:1px solid #7c443567}
+.amend-sheet button:first-child{border:0}
+.amend-sheet button:focus-visible,.amend-sheet button:hover{background:#7630211c;outline-color:#80311c}
+.amend-sheet strong{font-size:38px;line-height:1.3}
+.amend-sheet .corrected strong{color:#85190e;outline:2px solid #922d23;outline-offset:3px;transform:rotate(-3deg)}
+#panel:has(.amend-sheet) #choices{flex-wrap:wrap}
+@media(max-width:900px){
+  #panel.end-art{width:min(94vw,530px)}
+  #panel.end-art .rim{display:block;min-height:0}
+  #panel.end-art .rim:before,#panel.face .rim:before,#panel.ferryman .rim:before{height:auto;aspect-ratio:1.8;background-size:cover;background-position:72% 36%}
+}
+@media(orientation:portrait){
+  #cover.fourth .shadows{background:linear-gradient(#040811a6,transparent 17%,transparent 37%,#0a1119 var(--art-height))}
+  #cover.fourth #painting[src$="/home.webp"]{height:min(var(--art-height),98vw);object-position:100% 40%;mask-image:linear-gradient(black 73%,transparent)}
+  #game.fourth #location{font-size:clamp(22px,6.8vw,34px);letter-spacing:.09em}
+  #game.fourth .item-name{letter-spacing:0;font-size:12px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  #panel.end-art{width:min(94vw,970px)}
+  #panel.end-art .rim{min-height:0;display:block}
+  #panel.end-art{background:linear-gradient(90deg,#0a1016fa,#080e15ed 41%,transparent 62%),var(--passage) 70% 45%/cover}
+  #panel.end-art .rim{padding-right:51%}
+  #panel.end-art .rim:before,#panel.face .rim:before,#panel.ferryman .rim:before{display:none}
+  #panel:has(#chapter-four) .passages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panel:has(#chapter-four){width:min(94vw,740px)}
+  #panel:has(#chapter-four) .passage{min-height:58px}
+  #panel:has(#chapter-four) .passage span{font-size:15px}
+  #panel:has(#chapter-four) .passage small{font-size:12px}
+  #panel:has(.knock-line) #choices{clear:both}
+}
+@media(max-width:470px){
+  #game.fourth ~ dialog #copy .plate,#panel.gallery #copy .plate{margin-inline:0}
+  #panel:has(.knock-line) #choices button{padding-inline:9px}
+  #panel.end-leaf .last-lines{padding-block:4px;font-size:16px}
+}
+@media(max-width:360px){
+  .evidence-order button{gap:6px;grid-template-columns:30px 2.6em 1fr}
+  .evidence-order small{font-size:13px}
+  #panel:has(#chapter-four) .passage{min-height:57px}
+  #panel.end-art .rim:before{height:120px}
+  #panel.end-art{max-height:96dvh}
+  #panel.end-art #copy p{margin-top:8px}
+  #panel.end-art #choices{margin-top:8px}
+  #panel.end-art #copy{line-height:1.53}
+  #panel.end-art .cap{min-height:32px}
+  #panel.end-art .rim{padding-bottom:10px}
+  #panel:has(#chapter-four) .passage span{font-size:15px}
+  .roll-sheet span{font-size:12px}
+}

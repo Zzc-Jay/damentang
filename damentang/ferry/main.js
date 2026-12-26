@@ -1,7 +1,8 @@
-import {createSilt} from './silt.js?v=2.4.0'
-import {createHall} from './hall.js?v=2.4.0'
-import {Soundscape} from './soundscape.js?v=2.4.0'
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.4.0'
+import {createDawn} from './dawn.js?v=2.5.0'
+import {createSilt} from './silt.js?v=2.5.0'
+import {createHall} from './hall.js?v=2.5.0'
+import {Soundscape} from './soundscape.js?v=2.5.0'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.5.0'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -91,12 +92,13 @@ function plate(id,parent=copy){
 }
 const shared={
   $,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,plate,
-  first:()=>s,selectFirst:()=>{silt.deactivate();cover();start()},restartFirst:restart,
+  first:()=>s,selectFirst:()=>{dawn.deactivate();silt.deactivate();cover();start()},restartFirst:restart,
   forgetHeld:()=>{held=''},hold:id=>{held=id;goal()},held:()=>held
 }
-const silt=createSilt({...shared,prior:()=>hall.completedState()})
-const hall=createHall({...shared,third:silt})
-const current=()=>silt.active()?silt:hall.active()?hall:null
+const dawn=createDawn({...shared,prior:()=>silt.completedState()})
+const silt=createSilt({...shared,fourth:dawn,prior:()=>hall.completedState()})
+const hall=createHall({...shared,third:silt,fourth:dawn})
+const current=()=>dawn.active()?dawn:silt.active()?silt:hall.active()?hall:null
 const itemName=id=>current()?.item(id)??objects[id][1]
 const locationName=()=>current()?.label()??scenes[s.place].name
 function para(t,cls=''){copy.append(node('p',t,cls))}
@@ -146,10 +148,11 @@ function cover(){
   const part=current()
   $('cover').classList.toggle('second',!!part)
   $('cover').classList.toggle('third',part===silt)
+  $('cover').classList.toggle('fourth',part===dawn)
   $('painting').src=part?.art||'art/reed/key.webp'
   $('episode').textContent=part?.chapter||'第一章　末班渡'
   $('question').textContent=part?.question||'两张船票，怎么只上来一个人？'
-  $('play').querySelector('span').textContent=part?(part.complete()?'重温章末':'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
+  $('play').querySelector('span').textContent=part?(part.complete()?(part===dawn?'回看结局':'重温章末'):'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
   $('restart').hidden=!!part||!s
   const suffix=$('unsaved').hidden?' · 已自动保存':''
   $('where').textContent=part?part.title()+suffix:s?(s.reply?'第一章已完 · '+endText[s.reply][0]:s.intro<3?'序章 · 雨夜来信':scenes[s.place].name+suffix):''
@@ -165,7 +168,7 @@ function restart(){
   modal('要从这一夜重新开始吗？','第一章　/　末班渡')
   para('此操作只替换第一章进度。其他章节与旧版存档都会保留。')
   act('取消',close,'cancel','')
-  act('重新开始',()=>{silt.deactivate();hall.deactivate();held='';s=defaults();save();cover();start()},'confirm')
+  act('重新开始',()=>{dawn.deactivate();silt.deactivate();hall.deactivate();held='';s=defaults();save();cover();start()},'confirm')
 }
 $('play').onclick=()=>current()?current().resume():s?.reply?hall.next():start()
 $('chapters').onclick=hall.chapters
@@ -174,7 +177,7 @@ $('help').onclick=()=>{
   modal('玩法说明','大门塘　/　借名')
   para('点画里的东西拾取或调查。点下方物件拿起它，再点场景使用，或点另一件物品尝试组合。再点手中物件可细看。')
   para('「标记」显示位置，「环顾四周」列出可点的事物。线索会写进手记，卡住时可逐步查看提示。键盘可用 Tab、回车和 Esc。')
-  para('第二、三章用「换景」前往其他地点。第三章点亮照水镜后，可从「换景」查看晴天旧景。到标题点「选章」可单独体验或重玩。进度分章自动保存在此浏览器，旧版保留原存档。')
+  para('从第二章起，用「换景」前往其他地点。第三章点亮照水镜后，可从「换景」查看晴天旧景。终章可回到点名前，已看结局可从「选章」回看。各章可独立体验或重玩。进度分章自动保存在此浏览器，旧版保留原存档。')
   act('知道了')
 }
 function volume(back=false){
@@ -193,7 +196,7 @@ function volume(back=false){
     line.append(caption,v,value);copy.append(line)
   }
   if(!back){
-    sound.room(current()&& !['lane','theatre'].includes(current().place())?'shelter':'shore')
+    sound.room(current()&& !['lane','theatre','gate','quay'].includes(current().place())?'shelter':'shore')
     panel.addEventListener('close',()=>{if(!$('cover').hidden)return;sound.stop()},{once:true})
   }
   act('试听操作音',()=>{
@@ -385,6 +388,7 @@ function explore(place=s.place){
   $('game').hidden=false
   $('game').classList.toggle('second',!!part)
   $('game').classList.toggle('third',part===silt)
+  $('game').classList.toggle('fourth',part===dawn)
   $('location').textContent=locationName()
   $('scene').onerror=()=>toast('图片未加载，可用环顾四周继续')
   $('scene').fetchPriority='auto'
@@ -394,7 +398,7 @@ function explore(place=s.place){
   toggleZoom(false)
   if(part){part.save();render()}else changed()
   $('location').focus({preventScroll:true})
-  sound.room(place==='pier'||place==='theatre'||place==='lane'?'shore':'shelter')
+  sound.room(['pier','theatre','lane','gate','quay'].includes(place)?'shore':'shelter')
 }
 $('walk').onclick=()=>current()?current().travel():explore(s.place==='pier'?'booth':'pier')
 $('around').onclick=()=>{
