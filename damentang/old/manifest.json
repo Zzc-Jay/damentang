@@ -1,0 +1,24 @@
+{
+  "name": "大门塘 · 旧版",
+  "short_name": "大门塘 · 旧版",
+  "description": "暗黑点触式解谜游戏 — 探索被遗忘的南方水乡",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#07151a",
+  "icons": [
+    {
+      "src": "images/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "32x32",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "zh-CN"
+}
