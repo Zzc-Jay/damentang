@@ -6,8 +6,8 @@
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0b2023",
-  "background_color": "#0b2023",
+  "theme_color": "#120f0d",
+  "background_color": "#100f0e",
   "icons": [
     {
       "src": "ferry/boat.svg",

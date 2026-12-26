@@ -1,4 +1,5 @@
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.0.0'
+import {Soundscape} from './soundscape.js?v=2.1.0'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.1.0'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -13,7 +14,7 @@ function button(label,action,cls='',id=''){
   b.onclick=action
   return b
 }
-const sound=new AudioManager()
+const sound=new Soundscape()
 const key='dmt_ferry_story_1', prefKey='dmt_ferry_prefs'
 const defaults=()=>({
   chapter:1, place:'pier', intro:0, pole:false,hook:false,bound:false,boat:false,unfolded:false,door:false,
@@ -38,7 +39,11 @@ function load(){
 let s=load()
 let held='',zoom=false,timer
 const settings=read(prefKey)
-const opts={volume:Number.isFinite(settings?.volume)?Math.min(1,Math.max(0,settings.volume)):.55,marked:settings?.marked===true}
+function volumeOr(key,fallback){
+  const value=settings?.[key]
+  return Number.isFinite(value)?Math.max(0,Math.min(1,value)):fallback
+}
+const opts={volume:volumeOr('volume',.55),ambience:volumeOr('ambience',.72),foley:volumeOr('foley',.78),marked:settings?.marked===true}
 const panel=$('panel'), copy=$('copy'), actions=$('choices')
 function write(name,value){
   try{localStorage.setItem(name,JSON.stringify(value));return true}
@@ -46,9 +51,8 @@ function write(name,value){
 }
 function save(){return write(key,s)}
 function prefs(){
-  sound.setMasterVolume(opts.volume)
-  sound.setSfxVolume(.62)
-  document.querySelector('[data-sound] use').setAttribute('href',opts.volume?'#audio':'#silent')
+  sound.configure(opts)
+  document.querySelector('[data-sound] use').setAttribute('href',opts.volume&&(opts.ambience||opts.foley)?'#audio':'#silent')
 }
 function toast(text){
   clearTimeout(timer)
@@ -96,6 +100,7 @@ panel.addEventListener('click',e=>{
   }
 })
 function intro(){
+  sound.play(s.intro===1?'paper':'page',{gain:.78,track:'letter'})
   const [title,text]=opening[s.intro]
   modal(title,'雨夜来信　/　'+(s.intro+1)+' · 3','letter',true)
   para(text)
@@ -110,7 +115,7 @@ function intro(){
 function cover(){
   held=''
   close()
-  sound.stopAmbient()
+  sound.stop()
   $('game').hidden=true
   $('cover').hidden=false
   $('play').querySelector('span').textContent=!s?'开始游戏':s.reply?'重温章末':'继续游戏'
@@ -121,7 +126,7 @@ function start(){
   sound.init()
   if(!s){s=defaults();save()}
   if(s.reply)return ending()
-  if(s.intro<3){sound.playAmbient('village_entrance');intro()}
+  if(s.intro<3){sound.room('shore');intro()}
   else explore()
 }
 function restart(){
@@ -140,16 +145,31 @@ $('help').onclick=()=>{
   act('知道了')
 }
 function volume(back=false){
-  modal('声音设置','雨声　/　环境与操作音')
-  const line=node('label','','level'),v=node('input'),value=node('span')
-  v.type='range';v.min=0;v.max=100;v.value=Math.round(opts.volume*100)
-  value.textContent=v.value+'%'
-  v.oninput=()=>{
-    opts.volume=Number(v.value)/100
+  sound.init()
+  modal('声音设置','大门塘　/　声响')
+  for(const [field,caption] of [['volume','总音量'],['ambience','环境声'],['foley','操作音']]){
+    const line=node('label','','level'),v=node('input'),value=node('span')
+    v.type='range';v.id='level-'+field;v.min=0;v.max=100;v.value=Math.round(opts[field]*100)
+    v.setAttribute('aria-label',caption)
     value.textContent=v.value+'%'
-    prefs();write(prefKey,opts)
+    v.oninput=()=>{
+      opts[field]=Number(v.value)/100
+      value.textContent=v.value+'%'
+      prefs();write(prefKey,opts)
+    }
+    line.append(caption,v,value);copy.append(line)
   }
-  line.append('音量',v,value);copy.append(line)
+  if(!back){
+    sound.room('shore')
+    panel.addEventListener('close',()=>{if(!$('cover').hidden)return;sound.stop()},{once:true})
+  }
+  act('试听操作音',()=>{
+    sound.init()
+    if(!opts.volume||!opts.foley)return error('总音量或操作音已静音。')
+    error('')
+    sound.play('page')
+    sound.play('short',{delay:.7})
+  },'sample','')
   act('完成',back?menu:close,'done')
 }
 document.querySelector('[data-sound]').onclick=()=>volume()
@@ -202,13 +222,15 @@ function changed(){
   render()
 }
 function inspect(id){
+  if(id==='letter'||id==='tickets')sound.play('page',{gain:.8})
   modal(objects[id][1],'随身物件　/　细看')
   copy.append(sprite(id))
   para(objects[id][2])
   if(id==='boat'){
     act('展开纸船',()=>{
       s.unfolded=true
-      changed();sound.sfxReveal()
+      changed();sound.play('unfold')
+      sound.play('metal',{delay:.53,gain:.74})
       info('折痕里的钥匙','我拆开纸船。一把钥匙落进掌心，带着一点温度。\n\n折船的是张童票。右下角，两个蘸了印泥的小拇指印压在一起。','key')
     },'unfold')
   }else if(id==='tickets')ticketRow()
@@ -216,15 +238,15 @@ function inspect(id){
   act('收好',()=>{held='';goal();close()},'keep','')
 }
 function select(id){
-  sound.sfxClick()
   if(held&&[held,id].sort().join(',')==='hook,pole'){
-    s.bound=true;changed();sound.sfxCollect()
+    s.bound=true;changed();sound.play('cord',{rate:.82})
     info('长柄船钩','麻绳一绕一扣，手指自己就打好了结。爷爷管它叫「拉不散」。','tool')
   }else if(id===held||['letter','boat','tickets'].includes(id)){
     inspect(id)
   }else{
     if(held)toast('这两件东西接不上，已换到手中')
     held=id;goal()
+    sound.play(({pole:'bamboo',tool:'bamboo',hook:'metal',key:'metal',pencil:'bamboo',tape:'eject'})[id]||'page',{gain:.62})
   }
 }
 function available(){
@@ -281,14 +303,14 @@ function render(){
 // Each cutout shows the exact same region of the corresponding empty scene.
 const cutouts={
   pier:{
-    pole:'polygon(7% 87%,93% 71%,93% 79%,7% 100%)',
-    hook:'inset(49% 57% 44% 35%)',
-    boat:'inset(49% 77% 41% 13%)',
-    door:'inset(44% 24% 49% 72%)'
+    pole:'polygon(2% 93%,94% 74%,94% 82%,7% 100%,2% 100%)',
+    hook:'inset(49% 57.3% 28% 34.5%)',
+    boat:'inset(53% 81% 34% 11%)',
+    door:'inset(43% 20% 48% 76%)'
   },
   booth:{
-    pencil:'inset(70% 6% 11% 78%)',
-    tickets:'inset(10% 0 45% 83%)'
+    pencil:'inset(75% 5% 14% 80%)',
+    tickets:'inset(17% 5% 46% 87%)'
   }
 }
 function updatePainting(){
@@ -298,7 +320,7 @@ function updatePainting(){
     if(!s[flag])continue
     const patch=node('div')
     patch.style.clipPath=clipPath
-    patch.style.backgroundImage='url("art/'+s.place+'after.webp")'
+    patch.style.backgroundImage='url("art/impasto/'+s.place+'after.webp")'
     overlays.append(patch)
   }
   $('scene').alt=scenes[s.place].name+'。可调查'+available().map(z=>z[1]).join('、')+'。'
@@ -315,14 +337,14 @@ function explore(place=s.place){
   $('location').textContent=loc.name
   $('scene').onerror=()=>toast('图片未加载，可用环顾四周继续')
   $('scene').fetchPriority='auto'
-  $('scene').src='art/'+place+'.webp'
-  $('game').style.setProperty('--scene','url(../art/'+place+'.webp)')
+  $('scene').src='art/impasto/'+place+'.webp'
+  $('game').style.setProperty('--scene','url(../art/impasto/'+place+'.webp)')
   $('world').classList.remove('arrival')
   void $('world').offsetWidth
   $('world').classList.add('arrival')
   toggleZoom(false);changed()
   $('location').focus({preventScroll:true})
-  sound.playAmbient(place==='pier'?'village_entrance':'study')
+  sound.room(place==='pier'?'shore':'shelter')
 }
 $('walk').onclick=()=>explore(s.place==='pier'?'booth':'pier')
 $('around').onclick=()=>{
@@ -338,25 +360,24 @@ $('around').onclick=()=>{
 }
 
 function visit(id){
-  sound.sfxClick()
   if(held){
     if(held==='tool'&&id==='paper'){
-      s.boat=true;changed();sound.sfxCollect()
+      s.boat=true;changed();sound.play('water')
       return inspect('boat')
     }
     if(held==='key'&&id==='door'){
-      s.door=true;changed();sound.sfxLock()
+      s.door=true;changed();sound.play('bolt')
       modal('门闩落了下来','旧渡口　/　票房')
       para('我还没推门，里面先传来一声清脆的响动。\n\n售票钳，咬下去了一次。')
       return act('推门进去',()=>explore('booth'),'inside')
     }
     if(held==='pencil'&&id==='book'){held='';goal();return ledger()}
     if(held==='stub'&&id==='lamp'){
-      s.light=true;changed();sound.sfxReveal()
+      s.light=true;changed();sound.play('slip')
       return info('夹层里的悄悄话',whisper,'stub')
     }
     if(held==='tape'&&id==='radio'){
-      s.inserted=true;changed();sound.sfxMechanism()
+      s.inserted=true;changed();sound.play('insert')
       return recorder()
     }
     if([held,id].sort().join(',')==='hook,pole'){
@@ -373,7 +394,8 @@ function visit(id){
     }
   }
   if(['pole','hook','pencil'].includes(id)){
-    s[id]=true;changed();sound.sfxCollect()
+    s[id]=true;changed()
+    sound.play(id==='hook'?'metal':'bamboo',{rate:id==='pole' ? .78 : 1})
     return inspect(id)
   }
   switch(id){
@@ -383,10 +405,10 @@ function visit(id){
     case 'lantern':return info('檐下的红灯笼','小时候我问，为什么最后一班船开走了还不熄灯？\n\n爷爷说，等那边的人都应了名才熄。')
     case 'window':
     case 'pier':return s.heard?board():info('没解开的缆绳',s.door?'船头拴了道死结。票房里有东西在一圈一圈地转。':'两岸都没人在。先替爷爷去票房收票吧。')
-    case 'photo':s.photo=true;save();return info('照片背面',photo)
+    case 'photo':s.photo=true;save();sound.play('slip');return info('照片背面',photo)
     case 'lamp':return info('煤油灯',s.light?whisper:'灯芯新剪过。火光透进灯罩的夹缝，把两层玻璃间的飞虫照得纤毫毕现。')
     case 'book':return s.rub?ledger():info('撕去一页的名册','撕口下卡着几粒干硬的米饭。侧过脸去，能看见下一页上浅浅的压痕。\n\n得找支铅笔。')
-    case 'rack':s.tickets=true;changed();sound.sfxCollect();return inspect('tickets')
+    case 'rack':s.tickets=true;changed();return inspect('tickets')
     case 'cash':return s.cash?info('空票箱','只剩一张纸条。\n\n'+objects.tape[2]):lock()
     case 'radio':return s.inserted?recorder():info('收录机','我按下退带键。空的。\n\n机器底下用胶布贴了张纸。「值班录音，随票款锁进铁箱。」')
   }
@@ -404,10 +426,9 @@ function ledger(){
     b.textContent=rubbings[i]
     b.classList.add('revealed')
     b.disabled=true
-    sound.sfxUse()
+    sound.play('rub'+(i+1),{track:'writing'})
     changed()
     if(s.rub===7){
-      sound.sfxReveal()
       error('上岸时，少了一个孩子。班次和时间已抄进手记。')
       actions.replaceChildren()
       act('合上名册',close,'ok')
@@ -451,7 +472,7 @@ function lock(){
       const digit=(Number(s.lock[i])+10+delta)%10
       s.lock=s.lock.slice(0,i)+digit+s.lock.slice(i+1)
       number.textContent=String(digit)
-      error('');save();sound.sfxClick()
+      error('');save();sound.play('wheel',{gain:.78,rate:.9+i*.05,track:'dial'})
     }
     const up=button('＋',()=>change(1)),down=button('−',()=>change(-1))
     up.setAttribute('aria-label','第'+(i+1)+'位加一')
@@ -461,10 +482,10 @@ function lock(){
   copy.append(wheels)
   act('扳动锁扣',()=>{
     if(s.lock!==code){
-      sound.sfxMechanism();error('锁扣没有弹开。再核对班次，别照票根的摆法数。')
+      sound.play('metal',{rate:.7});error('锁扣没有弹开。再核对班次，别照票根的摆法数。')
       return
     }
-    s.cash=true;changed();sound.sfxSolve()
+    s.cash=true;changed();sound.play('latch',{rate:.81})
     info('钱早就取走了','一盘磁带躺在一把晒干的米粒里。\n\n'+objects.tape[2],'tape')
   },'unlock')
 }
@@ -483,7 +504,7 @@ function recorder(){
   function wind(delta){
     if(delta===0)s.side=s.side==='A'?'B':'A'
     else s.minute=(s.minute+delta+6)%6
-    dial();sound.sfxMechanism();error('')
+    dial();sound.play(delta?'wind':'eject',{rate:delta>0?1.2:.92,track:'transport'});error('')
   }
   controls.append(button('倒带',()=>wind(-1),'','rewind'),button('翻面',()=>wind(0),'','flip'),button('快进',()=>wind(1),'','forward'))
   copy.append(tape,controls)
@@ -491,23 +512,26 @@ function recorder(){
   dial()
   act('播放录音',()=>{
     if(s.side!=='B'){
-      sound.sfxClick();return error('只有男人在报白天的水位。录音还在正面。')
+      sound.play('play',{track:'transport'});return error('只有男人在报白天的水位。录音还在正面。')
     }
     if(s.minute!==4){
-      sound.sfxClick();return error(s.minute<4?'雨声很轻。船还没开。':'码头已经空了。往回倒一点。')
+      sound.play('play',{track:'transport'});return error(s.minute<4?'雨声很轻。船还没开。':'码头已经空了。往回倒一点。')
     }
-    s.heard=true;changed();sound.sfxDark()
+    s.heard=true;changed();sound.play('play',{track:'transport'})
+    sound.play('tear',{delay:.7,gain:.7,rate:.84})
+    sound.play('tear',{delay:1.34,gain:.55,rate:.92,track:'punch'})
     modal('点名','磁带 B 面　/　21:40 · 录音转写','letter')
     para(testimony)
     act('停止播放',()=>{close();toast('窗外，船轻轻碰了一下岸。')},'listen')
   },'listen-now')
 }
 function board(){
+  sound.play('eddy',{gain:.72})
   modal('有人在等我','第一章　/　渡船靠岸')
   para('“到祠堂去的，还有一位。”\n\n船篷下垂着一张湿帘子。有人用爷爷的声音，喊了一声我的名字。')
   if(!s.light)para('口袋里的童票被打湿了，夹层里隐约透出几笔字。也许还能借票房的灯看一眼。','muted')
   para('渡船离岸后，这个回答会被记住。','muted')
-  const reply=choice=>{s.reply=choice;save();sound.sfxEnding();ending()}
+  const reply=choice=>{s.reply=choice;save();ending()}
   act('报上姓名',()=>reply('name'),'name')
   if(s.light)act('轻敲船舷',()=>knock(()=>reply('knock')),'knock')
   act('再看一眼',close,'wait','')
@@ -526,8 +550,8 @@ function knock(finish){
     if(beats.length===3)beats.length=0
     error('')
     beats.push(beat);draw()
-    // A damped wooden impact. Timing is also visible, so the puzzle works muted.
-    if(sound.ctx&&opts.volume)sound._synth(145,beat==='短'?.095:.48,'triangle',.35)
+    if(beat==='短')sound.play('short',{rate:1.15})
+    else sound.play('long',{rate:.74})
     if(beats.length===3&&beats.join('')!=='短短长')error('水声盖住了回应。再敲一轮试试。')
   }
   draw()
@@ -541,8 +565,12 @@ function knock(finish){
   },'answer')
   act('回到船头',board,'again','')
 }
-function ending(){
-  sound.stopAmbient()
+function ending(replay=true){
+  if(replay){
+    sound.room('shore')
+    if(s.reply==='knock')sound.reply()
+    sound.play('boat',{delay:s.reply==='knock' ? 1.85 : .2,gain:.84})
+  }
   const [title,text]=endText[s.reply]
   modal(title,'第一章　/　末班渡 · 完','crossing',true)
   para(text)
@@ -566,9 +594,9 @@ function notes(finished=false){
     row.append(node('summary',name),node('p',text))
     copy.append(row)
   }
-  act(finished?'回到章末':'收起手记',finished?ending:close,'fold-notes')
+  act(finished?'回到章末':'收起手记',finished?()=>ending(false):close,'fold-notes')
 }
-$('notes').onclick=()=>notes()
+$('notes').onclick=()=>{sound.play('paper',{gain:.8});notes()}
 $('tips').onclick=()=>{
   const [target,tip,solution]=steps[step()]
   modal(target,'纸条　/　当前线索')
