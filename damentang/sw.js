@@ -1,10 +1,10 @@
 // Keep this game's offline files separate from other projects on the same origin.
-const CACHE = 'damentang-v1.0.0';
+const CACHE = 'damentang-v1.0.1';
 const ROOT = new URL(self.registration.scope);
 const paths = [
-  'index.html','css/style.css?v=1.0.0','fonts/title.woff2','images/pond.webp',
+  'index.html','css/style.css?v=1.0.1','fonts/title.woff2','images/pond.webp',
   'manifest.json','favicon.svg',
-  ...['data','audio','storage','puzzles','engine','main'].map(name=>'js/'+name+'.js?v=1.0.0'),
+  ...['data','audio','storage','puzzles','engine','main'].map(name=>'js/'+name+'.js?v=1.0.1'),
   'audio/amb_bedroom.mp3',
   'audio/amb_hall.mp3',
   'audio/amb_passage.mp3',
@@ -56,7 +56,7 @@ const entry = new URL('index.html',ROOT).href;
 self.addEventListener('install',event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(CACHE);
-    await cache.addAll([...files].map(url=>new Request(url,{cache:'reload'})));
+    await cache.addAll([...files].map(url=>new Request(url,{cache:'no-cache',priority:'low'})));
     await self.skipWaiting();
   })());
 });

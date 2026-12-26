@@ -377,6 +377,7 @@ class GameEngine {
       this.toast('场景图片未能载入，可按标记继续探索');
     };
     $('scene-background').hidden = false;
+    $('scene-background').fetchPriority = 'auto';
     $('scene-background').src = scene.bgImage;
     $('scene-wrapper').classList.remove('enter');
     void $('scene-wrapper').offsetWidth;

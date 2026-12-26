@@ -26,8 +26,8 @@
   <meta name="twitter:description" content="塘底的约定，该你赴了。">
   <meta name="twitter:image" content="https://zengzhichao.com/damentang/images/pond.webp">
   <link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="images/pond.webp" as="image">
-  <link rel="stylesheet" href="css/style.css?v=1.0.0">
+  <link rel="preload" href="images/pond.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="css/style.css?v=1.0.1">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -48,7 +48,7 @@
 </defs></svg>
 <main>
   <div id="overlay-screen">
-    <div class="night" aria-hidden="true"></div>
+    <div class="night" aria-hidden="true"><img id="cover-art" src="images/pond.webp" alt="" fetchpriority="high" decoding="async"></div>
     <div class="motes" aria-hidden="true"></div>
     <header id="cover-tools">
       <a href="/" id="home"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg>返回主页</a>
@@ -93,7 +93,7 @@
     </header>
     <div id="stage">
       <div id="scene-wrapper">
-        <img id="scene-background" src="images/bg/bg_village_entrance.jpg" loading="lazy" alt="" draggable="false">
+        <img id="scene-background" src="images/bg/bg_village_entrance.jpg" fetchpriority="low" alt="" draggable="false">
         <div id="scene-elements" role="group" aria-label="可探索的位置"></div>
       </div>
     </div>
@@ -126,11 +126,11 @@
   <footer id="sheet-actions"></footer>
 </dialog>
 <div role="status" id="toast" hidden></div>
-<script src="js/data.js?v=1.0.0"></script>
-<script src="js/audio.js?v=1.0.0"></script>
-<script src="js/storage.js?v=1.0.0"></script>
-<script src="js/puzzles.js?v=1.0.0"></script>
-<script src="js/engine.js?v=1.0.0"></script>
-<script src="js/main.js?v=1.0.0"></script>
+<script src="js/data.js?v=1.0.1"></script>
+<script src="js/audio.js?v=1.0.1"></script>
+<script src="js/storage.js?v=1.0.1"></script>
+<script src="js/puzzles.js?v=1.0.1"></script>
+<script src="js/engine.js?v=1.0.1"></script>
+<script src="js/main.js?v=1.0.1"></script>
 </body>
 </html>

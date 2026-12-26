@@ -21,7 +21,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex="0"]:focus-vi
 #overlay-screen,#game-container{height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden}
 #overlay-screen{background:#061318;min-height:300px;overflow-y:auto}
 .night,.night:after,.motes,#scene-wash{position:absolute;inset:0;z-index:-2;pointer-events:none}
-.night{background:url(../images/pond.webp) 62% center/cover no-repeat}
+#cover-art{width:100%;height:100%;display:block;object-fit:cover;object-position:62% center;opacity:0;transition:opacity .42s ease-out}
+#cover-art.ready{opacity:1}
 .night:after{content:"";z-index:0;background:linear-gradient(90deg,#01090d52,transparent 56%),linear-gradient(#02080961,transparent 17%,transparent 78%,#02090eb8)}
 #overlay-screen.reading .night:after{background:linear-gradient(#020b10d1 65%,#061318)}
 .motes{z-index:-1;overflow:hidden}
@@ -63,7 +64,8 @@ h1{font:400 min(10.5vw,18vh,184px)/1.1 var(--script);white-space:nowrap;letter-s
 #skip{font-size:15px;color:var(--dim)}
 #overlay-screen[data-ending=B] #story-heading{color:#f1947a}
 @media(max-aspect-ratio:1/1){
-  .night{background-size:cover;background-position:82% center;bottom:30%}
+  .night{bottom:30%}
+  #cover-art{object-position:82% center}
   .night:after{background:linear-gradient(#02090ea3,transparent 26%,transparent 54%,#061318 100%)}
   #cover{left:0;width:100%;transform:none;top:auto;bottom:max(10%,calc(48px + var(--safe-b)))}
   h1{font-size:clamp(68px,min(21vw,11.9vh),140px)}
