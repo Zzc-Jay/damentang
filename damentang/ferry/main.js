@@ -1,0 +1,600 @@
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.0.0'
+
+const $=id=>document.getElementById(id)
+const node=(tag,text,cls)=>{
+  const el=document.createElement(tag)
+  if(cls) el.className=cls
+  if(text) el.textContent=text
+  return el
+}
+function button(label,action,cls='',id=''){
+  const b=node('button',label,cls)
+  if(id)b.id=id
+  b.onclick=action
+  return b
+}
+const sound=new AudioManager()
+const key='dmt_ferry_story_1', prefKey='dmt_ferry_prefs'
+const defaults=()=>({
+  chapter:1, place:'pier', intro:0, pole:false,hook:false,bound:false,boat:false,unfolded:false,door:false,
+  pencil:false,tickets:false,rub:0,lock:'0000',cash:false,inserted:false,side:'A',minute:0,
+  light:false,photo:false,heard:false,reply:''
+})
+function read(name){
+  try{return JSON.parse(localStorage.getItem(name))}catch{return null}
+}
+function load(){
+  const old=read(key), fresh=defaults()
+  if(!old||old.chapter!==1||!['pier','booth'].includes(old.place))return null
+  for(const k of Object.keys(fresh)) if(typeof old[k]===typeof fresh[k])fresh[k]=old[k]
+  if(!/^\d{4}$/.test(fresh.lock))fresh.lock='0000'
+  if(!['','name','knock'].includes(fresh.reply))fresh.reply=''
+  if(!['A','B'].includes(fresh.side))fresh.side='A'
+  for(const [k,max] of [['intro',3],['rub',7],['minute',5]]){
+    if(!Number.isInteger(fresh[k])||fresh[k]<0||fresh[k]>max)fresh[k]=0
+  }
+  return fresh
+}
+let s=load()
+let held='',zoom=false,timer
+const settings=read(prefKey)
+const opts={volume:Number.isFinite(settings?.volume)?Math.min(1,Math.max(0,settings.volume)):.55,marked:settings?.marked===true}
+const panel=$('panel'), copy=$('copy'), actions=$('choices')
+function write(name,value){
+  try{localStorage.setItem(name,JSON.stringify(value));return true}
+  catch{$('unsaved').hidden=false;return false}
+}
+function save(){return write(key,s)}
+function prefs(){
+  sound.setMasterVolume(opts.volume)
+  sound.setSfxVolume(.62)
+  document.querySelector('[data-sound] use').setAttribute('href',opts.volume?'#audio':'#silent')
+}
+function toast(text){
+  clearTimeout(timer)
+  $('toast').textContent=text
+  timer=setTimeout(()=>$('toast').textContent='',2500)
+}
+function sprite(id){
+  const index=objects[id][0],image=node('span','','object')
+  image.style.backgroundPosition=(index%3*50)+'% '+(Math.floor(index/3)*50)+'%'
+  if(id==='stub')image.classList.add('child-ticket')
+  image.setAttribute('aria-hidden','true')
+  return image
+}
+function modal(title,tag='大门塘　/　借名',type='',required=false){
+  $('toast').textContent=''
+  $('heading').textContent=title
+  $('tag').textContent=tag
+  $('dismiss').hidden=required
+  panel.oncancel=e=>{if(required)e.preventDefault()}
+  copy.replaceChildren()
+  actions.replaceChildren()
+  $('feedback').textContent=''
+  panel.className=type
+  if(!panel.open)panel.showModal()
+  $('heading').focus({preventScroll:true})
+  panel.scrollTop=0
+}
+function close(){if(panel.open)panel.close()}
+function para(t,cls=''){copy.append(node('p',t,cls))}
+function act(label,fn=close,id='',cls='primary'){
+  actions.append(button(label,fn,cls,id))
+}
+function info(title,text,id,tag){
+  modal(title,tag)
+  if(id)copy.append(sprite(id))
+  para(text)
+  act('收好',close,'ok')
+}
+function error(text){$('feedback').textContent=text}
+$('dismiss').onclick=close
+panel.addEventListener('click',e=>{
+  if(e.target===panel&&!$('dismiss').hidden){
+    const r=panel.getBoundingClientRect()
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
+  }
+})
+function intro(){
+  const [title,text]=opening[s.intro]
+  modal(title,'雨夜来信　/　'+(s.intro+1)+' · 3','letter',true)
+  para(text)
+  if(s.intro)act('上页',()=>{s.intro--;save();intro()},'prev','')
+  act(s.intro===2?'走到渡口':'下一页',()=>{
+    s.intro++;save()
+    if(s.intro===3)explore()
+    else intro()
+  },'next')
+  if(s.intro===0)act('跳过序章',()=>{s.intro=3;save();explore()},'skip','')
+}
+function cover(){
+  held=''
+  close()
+  sound.stopAmbient()
+  $('game').hidden=true
+  $('cover').hidden=false
+  $('play').querySelector('span').textContent=!s?'开始游戏':s.reply?'重温章末':'继续游戏'
+  $('restart').hidden=!s
+  $('where').textContent=s?(s.reply?'第一章已完 · '+endText[s.reply][0]:s.intro<3?'序章 · 雨夜来信':scenes[s.place].name+($('unsaved').hidden?' · 已自动保存':'')):''
+}
+function start(){
+  sound.init()
+  if(!s){s=defaults();save()}
+  if(s.reply)return ending()
+  if(s.intro<3){sound.playAmbient('village_entrance');intro()}
+  else explore()
+}
+function restart(){
+  modal('要从这一夜重新开始吗？','第一章　/　末班渡')
+  para('此操作会替换重制版的进度。旧版存档会保留。')
+  act('取消',close,'cancel','')
+  act('重新开始',()=>{held='';s=defaults();save();cover();start()},'confirm')
+}
+$('play').onclick=start
+$('restart').onclick=restart
+$('help').onclick=()=>{
+  modal('玩法说明','第一章　/　末班渡')
+  para('点画里的东西拾取或调查。点下方物件拿起它，再点场景使用，或点另一件物品尝试组合。再点手中物件可细看。')
+  para('「标记」显示位置，「环顾四周」列出可点的事物。线索会写进手记，卡住时可逐步查看提示。键盘可用 Tab、回车和 Esc。')
+  para('本次开放第一章，进度自动保存在此浏览器。旧版保留完整剧情和原存档。')
+  act('知道了')
+}
+function volume(back=false){
+  modal('声音设置','雨声　/　环境与操作音')
+  const line=node('label','','level'),v=node('input'),value=node('span')
+  v.type='range';v.min=0;v.max=100;v.value=Math.round(opts.volume*100)
+  value.textContent=v.value+'%'
+  v.oninput=()=>{
+    opts.volume=Number(v.value)/100
+    value.textContent=v.value+'%'
+    prefs();write(prefKey,opts)
+  }
+  line.append('音量',v,value);copy.append(line)
+  act('完成',back?menu:close,'done')
+}
+document.querySelector('[data-sound]').onclick=()=>volume()
+function menu(){
+  modal('暂停片刻','第一章　/　末班渡')
+  para(save()?'进度已保存在当前浏览器。':'本次无法写入存档。')
+  act('继续探索',close)
+  act('声音设置',()=>volume(true),'volume','')
+  act('回到标题',cover,'home','')
+}
+$('options').onclick=menu
+
+function inventory(){
+  const bag=['letter']
+  if(!s.bound){
+    if(s.pole)bag.push('pole')
+    if(s.hook)bag.push('hook')
+  }else if(!s.boat)bag.push('tool')
+  if(s.boat&&!s.unfolded)bag.push('boat')
+  if(s.unfolded){
+    bag.push('stub')
+    if(!s.door)bag.push('key')
+  }
+  if(s.pencil&&s.rub!==7)bag.push('pencil')
+  if(s.tickets)bag.push('tickets')
+  if(s.cash&&!s.inserted)bag.push('tape')
+  return bag
+}
+function step(){
+  if(!s.pole||!s.hook)return 'parts'
+  if(!s.bound)return 'join'
+  if(!s.boat)return 'fish'
+  if(!s.unfolded)return 'fold'
+  if(!s.door)return 'door'
+  if(s.heard)return 'board'
+  if(s.place==='pier')return 'enter'
+  if(s.rub!==7)return 'book'
+  if(!s.tickets)return 'rack'
+  if(!s.cash)return 'cash'
+  return 'radio'
+}
+function goal(){
+  $('goal').textContent=held?'手持 · '+objects[held][1]+'　选择使用位置':zoom?'左右滑动查看场景':steps[step()][0]
+  $('put').hidden=!held
+  for(const b of $('bag').children)b.setAttribute('aria-pressed',String(b.dataset.item===held))
+}
+function changed(){
+  held=''
+  save()
+  render()
+}
+function inspect(id){
+  modal(objects[id][1],'随身物件　/　细看')
+  copy.append(sprite(id))
+  para(objects[id][2])
+  if(id==='boat'){
+    act('展开纸船',()=>{
+      s.unfolded=true
+      changed();sound.sfxReveal()
+      info('折痕里的钥匙','我拆开纸船。一把钥匙落进掌心，带着一点温度。\n\n折船的是张童票。右下角，两个蘸了印泥的小拇指印压在一起。','key')
+    },'unfold')
+  }else if(id==='tickets')ticketRow()
+  if(id!=='letter'&&id!=='tickets'&&id!=='boat')act('拿在手中',()=>{held=id;goal();close()},'hold')
+  act('收好',()=>{held='';goal();close()},'keep','')
+}
+function select(id){
+  sound.sfxClick()
+  if(held&&[held,id].sort().join(',')==='hook,pole'){
+    s.bound=true;changed();sound.sfxCollect()
+    info('长柄船钩','麻绳一绕一扣，手指自己就打好了结。爷爷管它叫「拉不散」。','tool')
+  }else if(id===held||['letter','boat','tickets'].includes(id)){
+    inspect(id)
+  }else{
+    if(held)toast('这两件东西接不上，已换到手中')
+    held=id;goal()
+  }
+}
+function available(){
+  return scenes[s.place].zones.filter(([id])=>{
+    if(id==='paper')return !s.boat
+    if(id==='rack')return !s.tickets
+    return !(['pole','hook','pencil'].includes(id)&&s[id])
+  })
+}
+function toggleZoom(value){
+  zoom=value
+  $('stage').classList.toggle('zoom',zoom)
+  $('magnify').setAttribute('aria-pressed',String(value))
+  $('magnify').lastChild.textContent=value?'还原':'拉近'
+  $('stage').scrollLeft=value?($('stage').scrollWidth-$('stage').clientWidth)/2:0
+  goal()
+}
+$('magnify').onclick=()=>toggleZoom(!zoom)
+window.addEventListener('resize',()=>{if(zoom&&innerWidth>innerHeight)toggleZoom(false)})
+$('put').onclick=()=>{held='';goal()}
+function marks(){
+  $('see').setAttribute('aria-pressed',String(opts.marked))
+  $('zones').classList.toggle('marked',opts.marked)
+}
+$('see').onclick=()=>{
+  opts.marked=!opts.marked
+  marks()
+  write(prefKey,opts)
+}
+function render(){
+  updatePainting()
+  $('zones').replaceChildren()
+  for(const [id,label,x,y,w,h] of available()){
+    const b=button('',()=>visit(id),'spot')
+    b.dataset.spot=id
+    b.setAttribute('aria-label',label)
+    b.title=label
+    Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})
+    b.append(node('i'))
+    $('zones').append(b)
+  }
+  $('walk').hidden=!s.door
+  $('walk').textContent=s.place==='pier'?'进票房 →':'← 回渡口'
+  $('bag').replaceChildren()
+  for(const id of inventory()){
+    const b=button('',()=>select(id),'item')
+    b.dataset.item=id
+    b.setAttribute('aria-label',objects[id][1])
+    b.append(sprite(id),node('span',objects[id][1],'item-name'))
+    $('bag').append(b)
+  }
+  goal();marks()
+}
+// Each cutout shows the exact same region of the corresponding empty scene.
+const cutouts={
+  pier:{
+    pole:'polygon(7% 87%,93% 71%,93% 79%,7% 100%)',
+    hook:'inset(49% 57% 44% 35%)',
+    boat:'inset(49% 77% 41% 13%)',
+    door:'inset(44% 24% 49% 72%)'
+  },
+  booth:{
+    pencil:'inset(70% 6% 11% 78%)',
+    tickets:'inset(10% 0 45% 83%)'
+  }
+}
+function updatePainting(){
+  const overlays=$('changes')
+  overlays.replaceChildren()
+  for(const [flag,clipPath] of Object.entries(cutouts[s.place])){
+    if(!s[flag])continue
+    const patch=node('div')
+    patch.style.clipPath=clipPath
+    patch.style.backgroundImage='url("art/'+s.place+'after.webp")'
+    overlays.append(patch)
+  }
+  $('scene').alt=scenes[s.place].name+'。可调查'+available().map(z=>z[1]).join('、')+'。'
+  $('memory').textContent=s.heard?'篷里的人，知道我的名字。':s.place==='pier'?
+    (s.boat?'纸船离了水，涟漪却没有散。':'最后一班渡船，停了二十年。'):
+    (s.rub===7?'上船两个孩子，下船怎么只有一个？':'窗外那条船，什么时候靠的岸？')
+}
+function explore(place=s.place){
+  close()
+  s.place=place;held=''
+  $('cover').hidden=true
+  $('game').hidden=false
+  const loc=scenes[place]
+  $('location').textContent=loc.name
+  $('scene').onerror=()=>toast('图片未加载，可用环顾四周继续')
+  $('scene').fetchPriority='auto'
+  $('scene').src='art/'+place+'.webp'
+  $('game').style.setProperty('--scene','url(../art/'+place+'.webp)')
+  $('world').classList.remove('arrival')
+  void $('world').offsetWidth
+  $('world').classList.add('arrival')
+  toggleZoom(false);changed()
+  $('location').focus({preventScroll:true})
+  sound.playAmbient(place==='pier'?'village_entrance':'study')
+}
+$('walk').onclick=()=>explore(s.place==='pier'?'booth':'pier')
+$('around').onclick=()=>{
+  modal('环顾四周',held?'手持　/　'+objects[held][1]:scenes[s.place].name)
+  const list=node('div','','grid')
+  for(const [id,label] of available()){
+    const b=button(label,()=>{close();visit(id)})
+    b.dataset.target=id
+    list.append(b)
+  }
+  copy.append(list)
+  if(s.door)act($('walk').textContent,()=>explore(s.place==='pier'?'booth':'pier'),'transfer')
+}
+
+function visit(id){
+  sound.sfxClick()
+  if(held){
+    if(held==='tool'&&id==='paper'){
+      s.boat=true;changed();sound.sfxCollect()
+      return inspect('boat')
+    }
+    if(held==='key'&&id==='door'){
+      s.door=true;changed();sound.sfxLock()
+      modal('门闩落了下来','旧渡口　/　票房')
+      para('我还没推门，里面先传来一声清脆的响动。\n\n售票钳，咬下去了一次。')
+      return act('推门进去',()=>explore('booth'),'inside')
+    }
+    if(held==='pencil'&&id==='book'){held='';goal();return ledger()}
+    if(held==='stub'&&id==='lamp'){
+      s.light=true;changed();sound.sfxReveal()
+      return info('夹层里的悄悄话',whisper,'stub')
+    }
+    if(held==='tape'&&id==='radio'){
+      s.inserted=true;changed();sound.sfxMechanism()
+      return recorder()
+    }
+    if([held,id].sort().join(',')==='hook,pole'){
+      s[id]=true
+      return select(id)
+    }
+    if((held==='hook'||held==='pole')&&id==='paper'){
+      held='';goal()
+      return info('还差一点','一尺长的绳子够不着纸船，光秃秃的竹竿又会把它推远。把两件都收起来，绑在一起试试。')
+    }
+    if(held!==id){
+      toast('这里用不上'+objects[held][1]+'，可先放下')
+      return
+    }
+  }
+  if(['pole','hook','pencil'].includes(id)){
+    s[id]=true;changed();sound.sfxCollect()
+    return inspect(id)
+  }
+  switch(id){
+    case 'paper':return info('水上的纸船','船朝岸边逆着水漂来。离我还有一竿远时，它停下了。\n\n船头有一枚红手印。')
+    case 'door':return s.door?explore('booth'):info('票房木门','门上挂着一把铜锁。爷爷从不带钥匙回家，总说丢在老地方最保险。')
+    case 'far':return info('对岸','新桥在下游，过桥只要十分钟。可爷爷信里说，要我坐船。')
+    case 'lantern':return info('檐下的红灯笼','小时候我问，为什么最后一班船开走了还不熄灯？\n\n爷爷说，等那边的人都应了名才熄。')
+    case 'window':
+    case 'pier':return s.heard?board():info('没解开的缆绳',s.door?'船头拴了道死结。票房里有东西在一圈一圈地转。':'两岸都没人在。先替爷爷去票房收票吧。')
+    case 'photo':s.photo=true;save();return info('照片背面',photo)
+    case 'lamp':return info('煤油灯',s.light?whisper:'灯芯新剪过。火光透进灯罩的夹缝，把两层玻璃间的飞虫照得纤毫毕现。')
+    case 'book':return s.rub?ledger():info('撕去一页的名册','撕口下卡着几粒干硬的米饭。侧过脸去，能看见下一页上浅浅的压痕。\n\n得找支铅笔。')
+    case 'rack':s.tickets=true;changed();sound.sfxCollect();return inspect('tickets')
+    case 'cash':return s.cash?info('空票箱','只剩一张纸条。\n\n'+objects.tape[2]):lock()
+    case 'radio':return s.inserted?recorder():info('收录机','我按下退带键。空的。\n\n机器底下用胶布贴了张纸。「值班录音，随票款锁进铁箱。」')
+  }
+}
+
+// The three bands can be rubbed in any order. A click is equivalent to a stroke.
+function ledger(){
+  modal('七月十七日 · 渡船名册','值班桌　/　铅笔拓印','letter')
+  para(s.rub===7?'这一页写了两次小孩的人数。第二次，少了一个。':'点按或划过纸上三行压痕，用铅芯擦出笔迹。')
+  const rows=node('div','','rubbings')
+  const count=()=>[1,2,4].filter(bit=>s.rub&bit).length
+  function reveal(i,b){
+    if(s.rub&(1<<i))return
+    s.rub|=1<<i
+    b.textContent=rubbings[i]
+    b.classList.add('revealed')
+    b.disabled=true
+    sound.sfxUse()
+    changed()
+    if(s.rub===7){
+      sound.sfxReveal()
+      error('上岸时，少了一个孩子。班次和时间已抄进手记。')
+      actions.replaceChildren()
+      act('合上名册',close,'ok')
+    }else error('已拓出 '+count()+' / 3 行')
+  }
+  rubbings.forEach((text,i)=>{
+    const done=!!(s.rub&(1<<i))
+    const b=button(done?text:'擦出第'+(i+1)+'行',()=>reveal(i,b),done?'revealed':'')
+    b.disabled=done
+    b.onpointermove=e=>{if(e.buttons===1)reveal(i,b)}
+    rows.append(b)
+  })
+  copy.append(rows)
+  act(s.rub===7?'合上名册':'稍后继续',close,'ok')
+}
+function ticketRow(){
+  const row=node('div','','tickets')
+  for(const [name,n] of tickets){
+    const ticket=node('div','','ticket')
+    const cut=node('span','● '.repeat(n).trim())
+    cut.setAttribute('aria-label',n+' 个缺口')
+    ticket.append(node('strong',name),cut)
+    row.append(ticket)
+  }
+  copy.append(row)
+}
+function lock(){
+  modal('铁皮票箱','票房　/　四位铜锁')
+  para('「按发船先后，数各趟票根的钳口。」')
+  if(!s.tickets||s.rub!==7){
+    para(!s.tickets?'还没有四趟船的票根。':'名册上的班次还没读全。')
+    act('回到桌前')
+    return
+  }
+  para(order.join('　→　'),'route')
+  ticketRow()
+  const wheels=node('div','','wheels')
+  for(let i=0;i<4;i++){
+    const col=node('div'),number=node('output',s.lock[i])
+    const change=delta=>{
+      const digit=(Number(s.lock[i])+10+delta)%10
+      s.lock=s.lock.slice(0,i)+digit+s.lock.slice(i+1)
+      number.textContent=String(digit)
+      error('');save();sound.sfxClick()
+    }
+    const up=button('＋',()=>change(1)),down=button('−',()=>change(-1))
+    up.setAttribute('aria-label','第'+(i+1)+'位加一')
+    down.setAttribute('aria-label','第'+(i+1)+'位减一')
+    col.append(up,number,down);wheels.append(col)
+  }
+  copy.append(wheels)
+  act('扳动锁扣',()=>{
+    if(s.lock!==code){
+      sound.sfxMechanism();error('锁扣没有弹开。再核对班次，别照票根的摆法数。')
+      return
+    }
+    s.cash=true;changed();sound.sfxSolve()
+    info('钱早就取走了','一盘磁带躺在一把晒干的米粒里。\n\n'+objects.tape[2],'tape')
+  },'unlock')
+}
+const time=()=> '21:'+String(s.minute*10).padStart(2,'0')
+function recorder(){
+  modal('值班录音','票房　/　双面磁带')
+  const tape=node('div','','deck')
+  const screen=node('output'),side=node('span')
+  tape.append(sprite('tape'),side,screen)
+  const controls=node('div','','tape-controls')
+  function dial(){
+    screen.textContent=time()
+    side.textContent=s.side+' 面'
+    save()
+  }
+  function wind(delta){
+    if(delta===0)s.side=s.side==='A'?'B':'A'
+    else s.minute=(s.minute+delta+6)%6
+    dial();sound.sfxMechanism();error('')
+  }
+  controls.append(button('倒带',()=>wind(-1),'','rewind'),button('翻面',()=>wind(0),'','flip'),button('快进',()=>wind(1),'','forward'))
+  copy.append(tape,controls)
+  para('标签　「翻到背面，从末班船离岸那一分钟听。」\n名册　「末班 · 新桥　离岸 21:40」')
+  dial()
+  act('播放录音',()=>{
+    if(s.side!=='B'){
+      sound.sfxClick();return error('只有男人在报白天的水位。录音还在正面。')
+    }
+    if(s.minute!==4){
+      sound.sfxClick();return error(s.minute<4?'雨声很轻。船还没开。':'码头已经空了。往回倒一点。')
+    }
+    s.heard=true;changed();sound.sfxDark()
+    modal('点名','磁带 B 面　/　21:40 · 录音转写','letter')
+    para(testimony)
+    act('停止播放',()=>{close();toast('窗外，船轻轻碰了一下岸。')},'listen')
+  },'listen-now')
+}
+function board(){
+  modal('有人在等我','第一章　/　渡船靠岸')
+  para('“到祠堂去的，还有一位。”\n\n船篷下垂着一张湿帘子。有人用爷爷的声音，喊了一声我的名字。')
+  if(!s.light)para('口袋里的童票被打湿了，夹层里隐约透出几笔字。也许还能借票房的灯看一眼。','muted')
+  para('渡船离岸后，这个回答会被记住。','muted')
+  const reply=choice=>{s.reply=choice;save();sound.sfxEnding();ending()}
+  act('报上姓名',()=>reply('name'),'name')
+  if(s.light)act('轻敲船舷',()=>knock(()=>reply('knock')),'knock')
+  act('再看一眼',close,'wait','')
+}
+function knock(finish){
+  modal('替我敲三下','童票上的暗号　/　渡船靠岸')
+  para('我的指节抵住湿漉漉的船舷。小时候，我们是怎么叫对方的？')
+  const line=node('div','','signals'),controls=node('div','','tape-controls')
+  line.setAttribute('aria-live','polite')
+  const beats=[]
+  function draw(){
+    line.replaceChildren()
+    for(let i=0;i<3;i++)line.append(node('span',beats[i]||'·'))
+  }
+  function tap(beat){
+    if(beats.length===3)beats.length=0
+    error('')
+    beats.push(beat);draw()
+    // A damped wooden impact. Timing is also visible, so the puzzle works muted.
+    if(sound.ctx&&opts.volume)sound._synth(145,beat==='短'?.095:.48,'triangle',.35)
+    if(beats.length===3&&beats.join('')!=='短短长')error('水声盖住了回应。再敲一轮试试。')
+  }
+  draw()
+  controls.append(button('短敲',()=>tap('短'),'','short'),button('长敲',()=>tap('长'),'','long'))
+  copy.append(line,controls)
+  act('看童票',()=>error('两个指印之间写着「两短，一长」。'),'recall','')
+  act('等候回应',()=>{
+    if(beats.length<3)return error('还要敲满三下。')
+    if(beats.join('')==='短短长')finish()
+    else error('对岸没有回音。再看看童票。')
+  },'answer')
+  act('回到船头',board,'again','')
+}
+function ending(){
+  sound.stopAmbient()
+  const [title,text]=endText[s.reply]
+  modal(title,'第一章　/　末班渡 · 完','crossing',true)
+  para(text)
+  para('第一章试玩到此结束。'+($('unsaved').hidden?'你的回答和证据已保留。':'')+'\n下一章　祠堂里的空椅','muted')
+  act('查看手记',()=>notes(true),'read','')
+  act('回到标题',cover,'finish')
+}
+function notes(finished=false){
+  modal('随身手记','杨梅坑　/　七月十七','',finished)
+  const entries=[['爷爷的信',objects.letter[2]]]
+  if(s.unfolded)entries.push(['两个指印',objects.stub[2]])
+  if(s.light)entries.push(['透光的童票',whisper])
+  if(s.photo)entries.push(['旧照背面',photo])
+  if(s.rub)entries.push(['渡船名册',rubbings.filter((_,i)=>s.rub&(1<<i)).join('\n')])
+  if(s.tickets)entries.push(['四张票根',tickets.map(([name,n])=>name+'　'+n+' 个缺口').join('\n')])
+  if(s.cash)entries.push(['磁带标签',objects.tape[2]])
+  if(s.heard)entries.push(['值班录音',testimony])
+  if(s.reply)entries.push(['我的回答',s.reply==='name'?'我报了曾禾的名字。':'我在船舷上敲了两短一长。'])
+  for(const [name,text] of entries){
+    const row=node('details')
+    row.append(node('summary',name),node('p',text))
+    copy.append(row)
+  }
+  act(finished?'回到章末':'收起手记',finished?ending:close,'fold-notes')
+}
+$('notes').onclick=()=>notes()
+$('tips').onclick=()=>{
+  const [target,tip,solution]=steps[step()]
+  modal(target,'纸条　/　当前线索')
+  para(tip)
+  act('再给一点提示',()=>{
+    para(solution,'clue')
+    actions.replaceChildren();act('明白了')
+  },'more')
+  act('自己想想',close,'thinking','')
+}
+document.addEventListener('keydown',e=>{
+  if(panel.open||$('game').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+  if(e.key==='Escape'){
+    if(held){held='';goal()}
+    else menu()
+  }
+  if(e.key.toLowerCase()==='h')$('see').click()
+})
+prefs()
+cover()
+const painting=$('painting')
+const reveal=()=>painting.classList.add('ready')
+if(painting.decode)painting.decode().then(reveal,reveal)
+else reveal()
+if('serviceWorker' in navigator){
+  const register=()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+  if(document.readyState==='complete')register()
+  else window.addEventListener('load',register,{once:true})
+}
