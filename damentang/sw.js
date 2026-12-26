@@ -1,13 +1,13 @@
 // The classic edition owns its own service worker and caches under ./old/.
-const CACHE = 'dmt-ferry-2.3.1';
+const CACHE = 'dmt-ferry-2.3.2';
 const ROOT = new URL(self.registration.scope);
 const paths = [
   'index.html','manifest.json','ferry/boat.svg','ferry/child-ticket.svg','fonts/title.woff2',
-  'ferry/style.css?v=2.3.1','ferry/main.js?v=2.3.1','ferry/story.js?v=2.3.1','ferry/soundscape.js?v=2.3.1',
-  'ferry/sound/cues.js?v=2.3.1','art/objects.webp',
-  ...['key','pier','pierafter','moored','booth','boothafter','crossing'].map(name=>'art/rain/'+name+'.webp'),
-  'ferry/hall.css?v=2.3.1','ferry/hall.js?v=2.3.1','ferry/hall-story.js?v=2.3.1',
-  'ferry/materials.css?v=2.3.1',
+  'ferry/style.css?v=2.3.2','ferry/main.js?v=2.3.2','ferry/story.js?v=2.3.2','ferry/soundscape.js?v=2.3.2',
+  'ferry/sound/cues.js?v=2.3.2','art/objects.webp',
+  ...['key','pier','pierafter','moored','booth','boothafter','name','knock','binding','finds','memory','night','traces'].map(name=>'art/reed/'+name+'.webp'),
+  'ferry/hall.css?v=2.3.2','ferry/hall.js?v=2.3.2','ferry/hall-story.js?v=2.3.2',
+  'ferry/materials.css?v=2.3.2',
   ...['items','marks','keeper','home'].map(name=>'art/hall/'+name+'.webp'),
   ...['hall','hallclear','theatre','theatreopen','archive','archiveopen','material','keepsake','offerings','sound','folio','testimony','vacant'].map(name=>'art/mineral/'+name+'.webp'),
   ...['actions','shore','shelter'].map(name=>'ferry/sound/'+name+'.mp3')

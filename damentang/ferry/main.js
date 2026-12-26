@@ -1,6 +1,6 @@
-import {createHall} from './hall.js?v=2.3.1'
-import {Soundscape} from './soundscape.js?v=2.3.1'
-import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.3.1'
+import {createHall} from './hall.js?v=2.3.2'
+import {Soundscape} from './soundscape.js?v=2.3.2'
+import {opening,objects,tickets,order,code,rubbings,whisper,testimony,photo,endText,scenes,steps} from './story.js?v=2.3.2'
 
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{
@@ -82,11 +82,11 @@ function modal(title,tag='大门塘　/　借名',type='',required=false){
   panel.scrollTop=0
 }
 function close(){if(panel.open)panel.close()}
-function plate(id){
+function plate(id,parent=copy){
   // The text below each illustration also describes the evidence.
   const art=node('div','','plate '+id)
   art.setAttribute('aria-hidden','true')
-  copy.append(art)
+  parent.append(art)
 }
 const hall=createHall({
   $,node,button,modal,close,copy,para,act,error,toast,sound,read,write,explore,render,cover,plate,
@@ -99,10 +99,14 @@ function para(t,cls=''){copy.append(node('p',t,cls))}
 function act(label,fn=close,id='',cls='primary'){
   actions.append(button(label,fn,cls,id))
 }
-function info(title,text,id,tag,detail){
+const detailArt={
+  pole:'bamboo',hook:'iron',tool:'bound',boat:'fold',key:'brass',
+  pencil:'graphite',tape:'cassette',stub:'print'
+}
+function info(title,text,id,tag,detail=detailArt[id]){
   modal(title,tag)
   if(detail)plate(detail)
-  if(id)copy.append(sprite(id))
+  else if(id)copy.append(sprite(id))
   para(text)
   act('收好',close,'ok')
 }
@@ -119,6 +123,7 @@ function intro(){
   const [title,text]=opening[s.intro]
   modal(title,'雨夜来信　/　'+(s.intro+1)+' · 3','letter',true)
   if(!s.intro)plate('envelope')
+  if(s.intro===2)plate('eaves')
   para(text)
   if(s.intro)act('上页',()=>{s.intro--;save();intro()},'prev','')
   act(s.intro===2?'走到渡口':'下一页',()=>{
@@ -136,7 +141,7 @@ function cover(){
   $('cover').hidden=false
   const second=hall.active()
   $('cover').classList.toggle('second',second)
-  $('painting').src=second?'art/mineral/vacant.webp':'art/rain/key.webp'
+  $('painting').src=second?'art/mineral/vacant.webp':'art/reed/key.webp'
   $('episode').textContent=second?'第二章　祠堂里的空椅':'第一章　末班渡'
   $('question').textContent=second?'三把空椅，为什么只摆两碗饭？':'两张船票，怎么只上来一个人？'
   $('play').querySelector('span').textContent=second?(hall.complete()?'重温章末':'继续游戏'):!s?'开始游戏':s.reply?'进入第二章':'继续游戏'
@@ -247,9 +252,8 @@ function changed(){
 function inspect(id){
   if(id==='letter'||id==='tickets')sound.play('page',{gain:.8})
   modal(objects[id][1],'随身物件　/　细看')
-  if(id==='stub')plate('print')
-  else if(id==='boat')plate('fold')
-  else copy.append(sprite(id))
+  if(detailArt[id])plate(detailArt[id])
+  else if(id!=='tickets')copy.append(sprite(id))
   para(objects[id][2])
   if(id==='boat'){
     act('展开纸船',()=>{
@@ -280,7 +284,11 @@ function available(){
     if(id==='paper')return !s.boat
     if(id==='rack')return !s.tickets
     return !(['pole','hook','pencil'].includes(id)&&s[id])
-  }).map(zone=>zone[0]==='pier'&&s.door?scenes.moored:zone)
+  }).map(zone=>{
+    if(zone[0]==='pier'&&s.door)return scenes.moored
+    if(zone[0]==='cash'&&s.cash)return scenes.openBox
+    return zone
+  })
 }
 function toggleZoom(value){
   zoom=value
@@ -334,15 +342,15 @@ function render(){
 // Each cutout shows the exact same region of the corresponding empty scene.
 const cutouts={
   pier:{
-    pole:'polygon(5% 89%,91% 77%,91% 82%,5% 94%)',
-    hook:'inset(42% 59% 38% 34.4%)',
-    boat:'inset(57% 84% 34% 9.9%)'
+    pole:'polygon(5.8% 89%,90.8% 77.6%,90.8% 81.6%,5.8% 94%)',
+    hook:'inset(42% 58.7% 37.6% 34%)',
+    boat:'inset(57% 84% 33.7% 9.9%)'
   },
   booth:{
     pencil:'polygon(75% 73%,78% 72%,90% 88%,89% 92%,86% 92%,75% 77%)',
     tickets:'inset(7% 6% 55% 88%)',
-    cash:'inset(48% 72% 11% 7%)',
-    inserted:'inset(52% 23% 40% 68%)'
+    cash:'inset(47% 72% 11% 6.5%)',
+    inserted:'inset(52.5% 22.4% 41.8% 70.3%)'
   }
 }
 function updatePainting(){
@@ -354,13 +362,13 @@ function updatePainting(){
     if(!s[flag])continue
     const patch=node('div')
     patch.style.clipPath=clipPath
-    patch.style.backgroundImage='url("art/rain/'+frame+'after.webp")'
+    patch.style.backgroundImage='url("art/reed/'+frame+'after.webp")'
     overlays.append(patch)
   }
   $('memory').textContent=s.heard?'篷里的人，知道我的名字。':s.place==='pier'?
     (s.door?'船靠在栈桥边，缆绳打了死结。':s.boat?'纸船离了水，涟漪却没有散。':'最后一班渡船，停了二十年。'):
     (s.rub===7?'上船两个孩子，下船怎么只有一个？':'窗外那条船，什么时候靠的岸？')
-  return 'art/rain/'+frame+'.webp'
+  return 'art/reed/'+frame+'.webp'
 }
 function explore(place=s.place){
   close()
@@ -411,7 +419,7 @@ function visit(id){
     if(held==='pencil'&&id==='book'){held='';goal();return ledger()}
     if(held==='stub'&&id==='lamp'){
       s.light=true;changed();sound.play('slip')
-      return info('夹层里的悄悄话',whisper,null,'渡口票房　/　灯下的童票','print')
+      return info('夹层里的悄悄话',whisper,null,'渡口票房　/　灯下的童票','drawing')
     }
     if(held==='tape'&&id==='radio'){
       s.inserted=true;changed();sound.play('insert')
@@ -439,11 +447,11 @@ function visit(id){
     case 'paper':return info('水上的纸船','船朝岸边逆着水漂来。离我还有一竿远时，它停下了。\n\n船头有一枚红手印。',null,'旧渡口　/　水面','fold')
     case 'door':return s.door?explore('booth'):info('票房木门','门上挂着一把铜锁。爷爷从不带钥匙回家，总说丢在老地方最保险。')
     case 'far':return info('对岸','新桥在下游，过桥只要十分钟。可爷爷信里说，要我坐船。')
-    case 'lantern':return info('檐下的红灯笼','小时候我问，为什么最后一班船开走了还不熄灯？\n\n爷爷说，等那边的人都应了名才熄。')
+    case 'lantern':return info('檐下的红灯笼','小时候我问，为什么最后一班船开走了还不熄灯？\n\n爷爷说，等那边的人都应了名才熄。',null,'旧渡口　/　檐下',s.door?null:'eaves')
     case 'window':
     case 'pier':return s.heard?board():info('没解开的缆绳',s.door?'船头拴了道死结。票房里有东西在一圈一圈地转。':'两岸都没人在。先替爷爷去票房收票吧。')
-    case 'photo':s.photo=true;save();sound.play('slip');return info('照片背面',photo)
-    case 'lamp':return info('煤油灯',s.light?whisper:'灯芯新剪过。火光透进灯罩的夹缝，把两层玻璃间的飞虫照得纤毫毕现。')
+    case 'photo':s.photo=true;save();sound.play('slip');return info('照片背面',photo,null,'渡口票房　/　旧照','snapshot')
+    case 'lamp':return info('煤油灯',s.light?whisper:'灯芯新剪过。火光透进灯罩的夹缝，把两层玻璃间的飞虫照得纤毫毕现。',null,'渡口票房　/　灯下',s.light?'drawing':null)
     case 'book':return s.rub?ledger():info('撕去一页的名册','撕口下卡着几粒干硬的米饭。侧过脸去，能看见下一页上浅浅的压痕。\n\n得找支铅笔。')
     case 'rack':s.tickets=true;changed();return inspect('tickets')
     case 'cash':return s.cash?info('空票箱','只剩一张纸条。\n\n'+objects.tape[2]):lock()
@@ -485,9 +493,11 @@ function ticketRow(){
   const row=node('div','','tickets')
   for(const [name,n] of tickets){
     const ticket=node('div','','ticket')
-    const cut=node('span','● '.repeat(n).trim())
-    cut.setAttribute('aria-label',n+' 个缺口')
-    ticket.append(node('strong',name),cut)
+    const cuts=node('span')
+    cuts.setAttribute('role','img')
+    cuts.setAttribute('aria-label',n+' 个缺口')
+    for(let i=0;i<n;i++)cuts.append(node('i'))
+    ticket.append(node('small','渡船存根'),node('strong',name),cuts)
     row.append(ticket)
   }
   copy.append(row)
@@ -565,6 +575,7 @@ function recorder(){
 function board(){
   sound.play('eddy',{gain:.72})
   modal('有人在等我','第一章　/　渡船靠岸')
+  plate('cabin')
   para('“到祠堂去的，还有一位。”\n\n船篷下垂着一张湿帘子。有人用爷爷的声音，喊了一声我的名字。')
   if(!s.light)para('口袋里的童票被打湿了，夹层里隐约透出几笔字。也许还能借票房的灯看一眼。','muted')
   para('渡船离岸后，这个回答会被记住。','muted')
@@ -575,6 +586,7 @@ function board(){
 }
 function knock(finish){
   modal('替我敲三下','童票上的暗号　/　渡船靠岸')
+  plate('cabin')
   para('我的指节抵住湿漉漉的船舷。小时候，我们是怎么叫对方的？')
   const line=node('div','','signals'),controls=node('div','','tape-controls')
   line.setAttribute('aria-live','polite')
@@ -609,8 +621,8 @@ function ending(replay=true){
     sound.play('boat',{delay:s.reply==='knock' ? 1.85 : .2,gain:.84})
   }
   const [title,text]=endText[s.reply]
-  modal(title,'第一章　/　末班渡 · 完','crossing',true)
-  para(text)
+  modal(title,'第一章　/　末班渡 · 完',s.reply==='knock'?'crossing voyage knocked':'crossing voyage',true)
+  for(const line of text.split('\n\n'))para(line)
   para(($('unsaved').hidden?'你的回答和证据已保留。':'')+'\n第二章　祠堂里的空椅','muted')
   act('查看手记',()=>notes(true),'read','')
   act('回到标题',cover,'finish','')
@@ -619,17 +631,19 @@ function ending(replay=true){
 function notes(finished=false){
   modal('随身手记','杨梅坑　/　七月十七','',finished)
   const entries=[['爷爷的信',objects.letter[2]]]
-  if(s.unfolded)entries.push(['两个指印',objects.stub[2]])
-  if(s.light)entries.push(['透光的童票',whisper])
-  if(s.photo)entries.push(['旧照背面',photo])
+  if(s.unfolded)entries.push(['两个指印',objects.stub[2],'print'])
+  if(s.light)entries.push(['透光的童票',whisper,'drawing'])
+  if(s.photo)entries.push(['旧照背面',photo,'snapshot'])
   if(s.rub)entries.push(['渡船名册',rubbings.filter((_,i)=>s.rub&(1<<i)).join('\n')])
   if(s.tickets)entries.push(['四张票根',tickets.map(([name,n])=>name+'　'+n+' 个缺口').join('\n')])
-  if(s.cash)entries.push(['磁带标签',objects.tape[2]])
+  if(s.cash)entries.push(['磁带标签',objects.tape[2],'cassette'])
   if(s.heard)entries.push(['值班录音',testimony])
   if(s.reply)entries.push(['我的回答',s.reply==='name'?'我报了曾禾的名字。':'我在船舷上敲了两短一长。'])
-  for(const [name,text] of entries){
+  for(const [name,text,detail] of entries){
     const row=node('details')
-    row.append(node('summary',name),node('p',text))
+    row.append(node('summary',name))
+    if(detail)plate(detail,row)
+    row.append(node('p',text))
     copy.append(row)
   }
   act(finished?'回到章末':'收起手记',finished?()=>ending(false):close,'fold-notes')

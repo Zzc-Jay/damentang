@@ -227,8 +227,9 @@ details p{margin:5px 0 13px!important}
 .rubbings .revealed{background-color:#9e6b3a14;letter-spacing:0;font-weight:600;border-style:solid}
 #copy .route{text-align:center;color:var(--honey);font-size:14px;letter-spacing:0}
 .tickets,.wheels,.deck,.tape-controls{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:18px}
-.ticket{display:flex;align-items:center;flex-direction:column;font-size:15px;width:24%;padding:7px 0 0;color:#6a3020;background:#efd8af;box-shadow:inset 0 0 0 4px #efd8af,inset 0 0 0 5px #a8543675}
-.ticket span{font:12px/1 Georgia;letter-spacing:0;color:#2c2620;transform:translateY(5px);white-space:nowrap}
+.ticket{display:flex;align-items:center;flex-direction:column;font-size:15px;flex:1;padding:8px 0 0;overflow:hidden;letter-spacing:0}
+.ticket span{display:flex;gap:3px;margin-top:1px;transform:translateY(2px)}
+.ticket i{width:10px;height:10px;border-radius:50%;background:#181411}
 .wheels{gap:12px}
 .wheels div{display:grid;grid-template-rows:44px 52px 44px;flex:0 1 60px;text-align:center;color:var(--honey);border:1px solid var(--line);background:#181411aa}
 .wheels output{background:linear-gradient(#836039,#ffe3ac 45%,#977444);color:#291e11;font:32px/52px Georgia}
@@ -240,13 +241,14 @@ details p{margin:5px 0 13px!important}
 #toast:not(:empty),#unsaved{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;border:1px solid var(--line);background:#191613f5;padding:10px 20px;color:var(--honey);pointer-events:none;font-size:15px}
 #unsaved{bottom:1vh;color:#ffd2b7}
 noscript{position:fixed;bottom:10%;left:10%}
-dialog.crossing{width:min(1060px,94vw);background:linear-gradient(90deg,#0c1015fa 0%,#0c1118d9 31%,#080d157d 49%,transparent 66%),url(../art/rain/crossing.webp) 63% 28%/cover}
+dialog.knocked{--passage:url(../art/reed/knock.webp)}
+dialog.crossing{width:min(1060px,94vw);background:linear-gradient(90deg,#0c1015fa 0%,#0c1118d9 31%,#080d157d 49%,transparent 66%),var(--passage,url(../art/reed/name.webp)) 63% 28%/cover}
 .crossing .rim{padding-right:55%}
 .crossing #choices{justify-content:flex-start}
 @media(max-width:900px){
   dialog.crossing{width:min(500px,94vw);background:#151310}
   .crossing .rim{padding:0 18px 18px}
-  .crossing .rim:before{content:"";display:block;height:clamp(105px,22vh,240px);margin:0 -18px 4px;background:linear-gradient(transparent 73%,#151310),url(../art/rain/crossing.webp) 62% 42%/cover}
+  .crossing .rim:before{content:"";display:block;height:clamp(105px,22vh,240px);margin:0 -18px 4px;background:linear-gradient(transparent 73%,#151310),var(--passage,url(../art/reed/name.webp)) 62% 42%/cover}
 }
 @media(max-height:640px){
   .rim{padding:2px 16px 14px}

@@ -37,8 +37,40 @@ dialog .rim{border-color:#c9b68757}
   border:4px solid #543628;box-shadow:inset 0 0 21px #37221275,0 0 0 1px #ae8c6b;
 }
 .registry{background:repeating-linear-gradient(#ae7f5178 0 1px,#e8d2a59c 1px 20%),var(--sheet)}
-.ticket{background:linear-gradient(#f5e3bbb0,#eccea4b0),var(--sheet);color:#5c2219}
-.wheels output{background:linear-gradient(#64341376,#f6dfb8ab 40%,#80582d63),var(--beech);color:#211810}
+.tickets{filter:drop-shadow(1px 3px 2px #070602)}
+.ticket{
+  background:linear-gradient(#f5e3bb91,#eccea47d),var(--sheet),#e0c69f;color:#521e18;
+  outline:1px solid #853625a3;outline-offset:-5px;border-radius:1px;
+  box-shadow:inset 0 0 8px #633b1b6b;
+}
+.ticket:nth-child(odd){transform:rotate(-1deg)}
+.ticket:nth-child(2){transform:rotate(1deg)}
+.ticket small{font:11px/1.6 var(--serif);border-bottom:1px solid #85362580;letter-spacing:.06em}
+.ticket strong{font-size:clamp(15px,4vw,19px);line-height:1.6}
+.ticket i{box-shadow:0 -1px #8e6846,1px 0 #ead4aa}
+.wheels{
+  margin-inline:auto;max-width:334px;padding:9px;gap:clamp(5px,2vw,10px);
+  background:linear-gradient(123deg,#152524d6,#121513db),var(--oak),#131713;
+  border:1px solid #77644d;box-shadow:inset 0 0 0 3px #1a1916,0 4px 8px #0906028c;border-radius:6px;
+}
+.wheels div{background:#100f0c94;border-color:#574936;border-radius:3px}
+.wheels button{font:20px/1 var(--serif)}
+.wheels output{
+  background:linear-gradient(#41270db0,#e5c18daa 32% 68%,#41270db0),var(--beech),#c9ad80;
+  color:#1f1409;font-weight:bold;box-shadow:inset 0 2px 5px #311e0f,inset 0 -1px 4px #311e0f;
+  border-inline:2px solid #947551;text-shadow:0 1px #fee7bd70
+}
+.deck{
+  background:linear-gradient(#0a1010d6,#141413cf),var(--cloth),#0d0b09;
+  border-radius:4px;border:1px solid #6c6453;box-shadow:inset 0 0 0 4px #1f1e1a,0 3px 5px #09060370;
+  gap:clamp(7px,3.5vw,18px);padding:10px 6px
+}
+.deck output{
+  background:#0a100f;border:1px solid #61523c;padding:4px .25em;
+  font:clamp(20px,6vw,28px)/1.2 monospace;letter-spacing:.08em;color:#e6bc86
+}
+.deck span:not(.object){font-size:15px;white-space:nowrap}
+.deck+.tape-controls button{background:linear-gradient(#292825cc,#1a1917e0),var(--oak);border-color:#746451}
 .item{
   background:linear-gradient(#0b1113ac,#121412ba),var(--oak),#111614;
   border:1px solid #a5926a73;box-shadow:inset 0 0 0 2px #100e0955;
@@ -48,6 +80,12 @@ dialog .rim{border-color:#c9b68757}
 .item .object{filter:drop-shadow(1px 3px 2px #0008)}
 /* The actual playbill is typeset in the scene, so its ink stays sharp at any zoom. */
 #world{container-type:inline-size;box-shadow:none}
+.jetty-sign{display:none}
+#world[data-room=pier] .jetty-sign{
+  display:block;position:absolute;top:13.55%;left:81.3%;transform:translate(-50%,-50%) rotate(-4deg);
+  color:#241207;opacity:.87;mix-blend-mode:multiply;pointer-events:none;white-space:nowrap;
+  font:bold 1.08cqw/1 KaiTi,STKaiti,var(--serif);letter-spacing:.21em
+}
 .playbill{
   display:none;position:absolute;left:84.82%;width:5.49%;top:23.8%;height:21.2%;
   transform:rotate(1.1deg);writing-mode:vertical-rl;white-space:nowrap;
@@ -92,7 +130,40 @@ dialog:has(.plate){width:min(94vw,666px)}
   background-size:100% 206%;background-repeat:no-repeat;background-position:center .5%;
   box-shadow:inset 0 0 1px 1px #49362454,0 0 0 1px #bda37444;
 }
-#copy .plate:is(.fold,.shoe,.print,.drum,.signature){background-position:center 99.5%}
+#copy .plate:is(.fold,.shoe,.print,.drum,.signature,.cabin,.drawing,.graphite,.bound,.cassette){background-position:center 99.5%}
+.plate:is(.eaves,.cabin){background-image:url(../art/reed/night.webp)}
+.plate:is(.snapshot,.drawing){background-image:url(../art/reed/memory.webp)}
+.plate:is(.bamboo,.graphite){background-image:url(../art/reed/traces.webp)}
+.plate:is(.iron,.bound){background-image:url(../art/reed/binding.webp)}
+.plate:is(.brass,.cassette){background-image:url(../art/reed/finds.webp)}
+.plate:is(.drawing,.cassette){position:relative;container-type:inline-size;isolation:isolate}
+.plate.drawing:before,.plate.drawing:after,.plate.cassette:before{
+  position:absolute;mix-blend-mode:multiply;font:normal 5cqw/1 KaiTi,STKaiti,var(--serif);color:#352c24ad
+}
+.plate.drawing:before{content:"满";left:27%;top:51%;rotate:-9deg}
+.plate.drawing:after{content:"禾";left:68%;top:48%;rotate:6deg}
+.plate.cassette:before{
+  content:"七月十七　值班录音";left:48%;top:25%;transform:translate(-50%,-50%) rotate(-12deg);
+  font-size:3.45cqw;letter-spacing:.12em;white-space:nowrap;color:#151a22df
+}
+dialog.knocked .rim:before{background-position:center 69%}
+@media(orientation:landscape) and (min-width:570px) and (max-height:600px){
+  dialog.voyage{
+    width:min(94vw,940px);max-height:96dvh;
+    background:linear-gradient(90deg,#0b1016 3%,#0b1016e6 43%,#080d15ab 56%,transparent 69%),
+      var(--passage,url(../art/reed/name.webp)) 64% 41%/cover
+  }
+  dialog.voyage .rim:before{display:none}
+  .voyage .rim{padding:0 43% 10px 13px}
+  .voyage .cap{min-height:29px}
+  .voyage #copy{font-size:14px;line-height:1.52;letter-spacing:.025em}
+  .voyage #copy p{margin-top:7px}
+  .voyage #copy .muted{font-size:13px}
+  .voyage #choices{gap:5px;margin-top:9px}
+  .voyage #choices button{padding:4px 8px;font-size:14px}
+}
+details[open]{display:flow-root}
+details[open] .plate{margin-bottom:12px}
 .plate:is(.envelope,.fold){background-image:url(../art/mineral/keepsake.webp)}
 .plate:is(.bowls,.signature){background-image:url(../art/mineral/testimony.webp)}
 .plate.shoe{background-image:url(../art/mineral/offerings.webp)}

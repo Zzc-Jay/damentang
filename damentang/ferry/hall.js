@@ -1,4 +1,4 @@
-import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.3.1'
+import {rooms,things,names,directions,levels,speech,clues,hints} from './hall-story.js?v=2.3.2'
 
 const slot='dmt_ferry_hall_2'
 const chapter='第二章　/　祠堂里的空椅'
@@ -156,7 +156,7 @@ export function createHall(ui){
       b.append(node('span',title),node('small',caption))
       list.append(b)
     }
-    entry('chapter-one','art/rain/key.webp','壹　末班渡',s?.reply?'重温章末':s?'继续':'从头开始',()=>{
+    entry('chapter-one','art/reed/key.webp','壹　末班渡',s?.reply?'重温章末':s?'继续':'从头开始',()=>{
       if(h){h.active=false;save()}
       selectFirst()
     })
