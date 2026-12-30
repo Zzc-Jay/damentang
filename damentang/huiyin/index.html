@@ -5,16 +5,32 @@
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#0b1919">
  <title>大门塘 · 回音</title>
+ <!-- online-only -->
+ <meta name="huiyin-art" content="e4e6782b40a4">
+ <meta name="huiyin-sound" content="71fc659635d2">
+ <link rel="preload" as="image" href="art/web/preview.webp?v=e4e6782b40a4" fetchpriority="high">
+ <link rel="preload" as="image" href="art/web/poster-small.webp?v=e4e6782b40a4" media="(max-width: 900px)" fetchpriority="high">
+ <link rel="preload" as="image" href="art/web/poster.webp?v=e4e6782b40a4" media="(width > 900px)" fetchpriority="high">
+ <link rel="preload" as="font" type="font/woff2" href="../fonts/title.woff2" crossorigin>
+ <style>
+  @font-face {font-family:"Huiyin Menu";font-weight:400 700;font-display:swap;src:url("type/menu.woff2?v=aa3deb78c418") format("woff2")}
+  body:has(#cover:not([hidden])):not(:has(dialog[open])), #cover {
+    --serif:"Huiyin Menu","Songti SC",SimSun,serif;
+    --seal:"STKaiti",KaiTi,var(--serif);
+    font-family:var(--serif);
+  }
+ </style>
+ <!-- /online-only -->
  <link rel="stylesheet" href="../echo/echo.css">
- <link rel="stylesheet" href="theme.css">
- <link rel="stylesheet" href="layout.css">
- <link rel="stylesheet" href="workshop.css">
- <link rel="stylesheet" href="casebook.css">
- <link rel="stylesheet" href="materials.css">
- <link rel="stylesheet" href="gestures.css">
- <link rel="stylesheet" href="keepsakes.css">
- <link rel="stylesheet" href="river.css">
- <link rel="stylesheet" href="panels.css">
+ <link rel="stylesheet" href="theme.css?v=30122bc18b97">
+ <link rel="stylesheet" href="layout.css?v=b6751aaff080">
+ <link rel="stylesheet" href="workshop.css?v=a888db89ad57">
+ <link rel="stylesheet" href="casebook.css?v=927bcb09e126">
+ <link rel="stylesheet" href="materials.css?v=8978f625b9cc">
+ <link rel="stylesheet" href="gestures.css?v=8f5617731e8f">
+ <link rel="stylesheet" href="keepsakes.css?v=e90492885ccf">
+ <link rel="stylesheet" href="river.css?v=b5726d75df8b">
+ <link rel="stylesheet" href="panels.css?v=94e2c672d142">
 </head>
 <body>
  <section role="main" id="cover" aria-label="主菜单">
@@ -62,25 +78,26 @@
   <div id="content"></div>
  </dialog>
  <div id="status" role="status" hidden></div>
- <script src="story.js"></script>
- <script src="vo.js"></script>
- <script src="resources.js"></script>
- <script src="notebook.js"></script>
- <script src="world.js"></script>
- <script src="audio.js"></script>
- <script src="play.js"></script>
- <script src="imprint.js"></script>
- <script src="layout.js"></script>
- <script src="atmosphere.js"></script>
- <script src="motion.js"></script>
- <script src="inventory.js"></script>
- <script src="rooms.js"></script>
- <script src="photographs.js"></script>
- <script src="inquiry.js"></script>
- <script src="deduction.js"></script>
- <script src="keepsakes.js"></script>
- <script src="memories.js"></script>
- <script src="street-map.js"></script>
- <script src="reader.js"></script>
+ <script src="story.js?v=9d58dbc53ddb"></script>
+ <script src="vo.js?v=9b95ca65a741"></script>
+ <script src="resources.js?v=8e3c65b5a5f8"></script>
+ <script src="notebook.js?v=4f92d7666bd3"></script>
+ <script src="world.js?v=56e70c0676f1"></script>
+ <script src="audio.js?v=df6d042028cb"></script>
+ <script src="play.js?v=4d469a7079a7"></script>
+ <script src="loading.js?v=2b8d7180f49a"></script>
+ <script src="imprint.js?v=47c3e21537c9"></script>
+ <script src="layout.js?v=ae44c989abf7"></script>
+ <script src="atmosphere.js?v=920d1f0bc445"></script>
+ <script src="motion.js?v=4fb18aa5649b"></script>
+ <script src="inventory.js?v=fc3402ddca3e"></script>
+ <script src="rooms.js?v=c7a51882693e"></script>
+ <script src="photographs.js?v=2bb50189a209"></script>
+ <script src="inquiry.js?v=8adf250f0b6c"></script>
+ <script src="deduction.js?v=ae2b4aca460b"></script>
+ <script src="keepsakes.js?v=727bc8eb4c1b"></script>
+ <script src="memories.js?v=e4a86fa5e87f"></script>
+ <script src="street-map.js?v=56339736a88e"></script>
+ <script src="reader.js?v=6a4063b42d96"></script>
 </body>
 </html>

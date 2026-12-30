@@ -10,9 +10,12 @@ function assetPath(file) {
   return 'art/hd/' + file;
 }
 function asset(file) {
-  return window.embedded ? window.embedded[file] : assetPath(file);
+  if (window.embedded) return window.embedded[file];
+  const path = assetPath(file);
+  return path.startsWith('sound/') ? path + '?v=' + loading.soundVersion : path;
 }
-const url = (name) => asset(name + '.webp');
+// Keep the original lossless files for the loupe, fallbacks and the offline edition.
+const url = (name) => window.embedded ? asset(name + '.webp') : loading.image(name);
 const itemNames = {
   paperWrap: '旧报纸',
   cord: '捆箱绳',

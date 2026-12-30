@@ -13,6 +13,8 @@ const sound = (() => {
     ringStop;
   const cache = new Map(),
     beds = { room: {}, music: {} };
+  const connection = navigator.connection;
+  let ahead = [], prepareTimer, expireTimer;
   const foley = {
     rub1: [10.789, 0.68],
     page: [0, 0.65],
@@ -56,25 +58,87 @@ const sound = (() => {
       notice('浏览器未能开启音频，仍可继续阅读。');
     }
   }
-  function load(name) {
-    if (!cache.has(name)) {
-      const task = fetch(asset(name + '.mp3'))
-        .then((r) => {
-          if (!r.ok) throw Error('missing');
-          return r.arrayBuffer();
-        })
-        .then((b) => ac.decodeAudioData(b))
-        .catch(() => {
-          cache.delete(name);
-          return null;
-        });
-      cache.set(name, task);
-      // Bound decoded memory separately for long reels and individual takes.
+  function canPrepare() {
+    return ac && live && prefs.sound && prefs.volume && prefs.speechLevel &&
+      !document.hidden && !main.hidden && !s.finished && !connection?.saveData &&
+      !['slow-2g', '2g', '3g'].includes(connection?.effectiveType) &&
+      !(connection?.downlink < 1.5);
+  }
+  // Let foreground audio load first and debounce fast advances.
+  // One background request at a time, never beyond a choice or a scene cut.
+  function schedule() {
+    if (!ahead.length || prepareTimer || [...cache.values()].some((v) => v.pending)) return;
+    prepareTimer = setTimeout(() => {
+      prepareTimer = null;
+      if (!canPrepare() || [...cache.values()].some((v) => v.pending)) return;
+      while (ahead.length) {
+        const name = ahead.shift();
+        if (!cache.has(name)) {
+          load(name, true);
+          break;
+        }
+      }
+    }, 180);
+  }
+  function discard(name) {
+    const entry = cache.get(name);
+    cache.delete(name);
+    if (entry.pending) entry.controller?.abort();
+  }
+  function cancelAhead(keep) {
+    clearTimeout(prepareTimer);
+    prepareTimer = null;
+    ahead = [];
+    for (const [name, entry] of cache) {
+      if (entry.pending && entry.controller && (keep ? !keep.includes(name) : entry.background)) discard(name);
+    }
+  }
+  function expireVoices() {
+    clearTimeout(expireTimer);
+    for (const [name, entry] of cache) if (entry.controller && !entry.pending) discard(name);
+  }
+  function load(name, background = false) {
+    const voice = name.startsWith('HY_') || name.startsWith('vo-');
+    const hit = cache.get(name);
+    if (hit) {
+      // A line requested by the player owns the existing transfer from here on.
+      if (!background) hit.background = false;
+      cache.delete(name);
+      cache.set(name, hit);
+      return hit.task;
+    }
+    const entry = { pending: true, background, controller: voice ? new AbortController() : null };
+    const { signal } = entry.controller || {};
+    const timeout = background && setTimeout(() => {
+      if (entry.background && cache.get(name) === entry) discard(name);
+    }, 8000);
+    entry.task = fetch(asset(name + '.mp3'), { signal, priority: background ? 'low' : 'auto' })
+      .then((r) => {
+        if (!r.ok) throw Error('missing');
+        return r.arrayBuffer();
+      })
+      .then((bytes) => signal?.aborted ? null : ac.decodeAudioData(bytes))
+      .catch(() => {
+        // Cancellation may already have been followed by a new request.
+        if (cache.get(name) === entry) cache.delete(name);
+        return null;
+      })
+      .finally(() => {
+        if (timeout) clearTimeout(timeout);
+        entry.pending = false;
+        if (voice && cache.get(name) === entry) {
+          clearTimeout(expireTimer);
+          expireTimer = setTimeout(expireVoices, 60000);
+        }
+        schedule();
+      });
+    cache.set(name, entry);
+    if (voice) {
       const prefix = name.startsWith('HY_') ? 'HY_' : 'vo-';
       const reels = [...cache.keys()].filter((k) => k.startsWith(prefix));
-      if (reels.length > (prefix === 'HY_' ? 6 : 3)) cache.delete(reels[0]);
+      if (reels.length > (prefix === 'HY_' ? 6 : 3)) discard(reels[0]);
     }
-    return cache.get(name);
+    return entry.task;
   }
   function level() {
     if (!mix) return;
@@ -84,7 +148,10 @@ const sound = (() => {
     smooth(fx, prefs.effectsLevel / 100);
     smooth(score, (prefs.musicLevel / 100) * (current ? 0.55 : 1), current ? 0.06 : 0.38);
     if (beds.room.node) smooth(beds.room.g, current ? 0.32 : 0.48, 0.19);
-    if (!prefs.sound || !prefs.volume || prefs.speechLevel === 0) stopVoice();
+    if (!prefs.sound || !prefs.volume || prefs.speechLevel === 0) {
+      stopVoice();
+      expireVoices();
+    }
   }
   function fade(channel, t) {
     if (!channel.node) return;
@@ -117,7 +184,7 @@ const sound = (() => {
     channel.g = g;
   }
   function change(room) {
-    if (!live || !ac) return;
+    if (!live || !ac || !prefs.sound) return;
     const quiet = [
       'breakPane',
       'after',
@@ -192,7 +259,8 @@ const sound = (() => {
     if (name === 'ring') ringStop = () => g.gain.setTargetAtTime(0, ac.currentTime, 0.025);
     if (name === 'lift') effect('line');
   }
-  function stopVoice() {
+  function stopVoice(keep = []) {
+    cancelAhead(keep);
     serial++;
     if (!current) return;
     const last = current;
@@ -201,8 +269,8 @@ const sound = (() => {
     for (const track of last.tracks) fade(track, 0.065);
     level();
   }
-  async function speak(cues, button, manual = false) {
-    stopVoice();
+  async function speak(cues, button, manual = false, next = []) {
+    stopVoice([...cues.map(([name]) => name), ...next]);
     if (manual) start();
     if (!ac || !live || !prefs.sound || !prefs.volume || !prefs.speechLevel || document.hidden) {
       if (manual) notice('请在设置中打开游戏声音和对白音量。');
@@ -283,17 +351,35 @@ const sound = (() => {
     };
   }
   function dialogue(key, tag, who, text, autoplay = true) {
-    stopVoice();
     const cues = selection(key, who, text);
-    if (!cues.length) return;
-    const b = btn('', () => speak(cues, b, true), 'replay');
-    b.ariaLabel = b.title = '重听这句';
-    b.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="pulse" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>';
-    tag.append(b);
-    if (!s.finished && autoplay) speak(cues, b);
+    const next = [];
+    if (autoplay && canPrepare() && key === s.page + '.' + s.at) {
+      const lines = page().lines;
+      for (let i = s.at + 1; i < lines.length && i <= s.at + 2; i++) {
+        for (const [name] of selection(s.page + '.' + i, lines[i][0], lines[i][1])) next.push(name);
+      }
+    }
+    if (cues.length) {
+      const b = btn('', () => speak(cues, b, true), 'replay');
+      b.ariaLabel = b.title = '重听这句';
+      b.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="pulse" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>';
+      tag.append(b);
+      if (!s.finished && autoplay) speak(cues, b, false, next);
+      else stopVoice();
+    } else {
+      stopVoice(next);
+    }
+    ahead = next;
+    schedule();
   }
+  function pausePreparation() {
+    // Visibility and connection changes cancel speculative work only.
+    if (!canPrepare()) cancelAhead();
+  }
+  connection?.addEventListener?.('change', pausePreparation);
   document.addEventListener('visibilitychange', () => {
+    pausePreparation();
     if (ac) {
       if (document.hidden) ac.suspend().catch(() => {});
       else if (live && prefs.sound) ac.resume().catch(() => {});
@@ -312,6 +398,7 @@ const sound = (() => {
       fxEpoch++;
       stopBell();
       stopVoice();
+      expireVoices();
       bed(beds.room, null);
       bed(beds.music, null);
       level();

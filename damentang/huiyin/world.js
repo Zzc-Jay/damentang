@@ -167,6 +167,7 @@ function albumWorld(art) {
 }
 function drawWorld(own) {
   const art = page().art;
+  if (loading.opening()) return;
   if (!layers.has(art)) return;
   if (art === 'post' && has('paper') && s.page !== 'postmark') stage.querySelector('.script')?.remove();
   const items = sceneItems(art, own);

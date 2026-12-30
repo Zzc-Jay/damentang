@@ -380,6 +380,7 @@ function album(id, browse = false, currentWorld = null, returnToNotes = () => jo
   zoom.setAttribute('aria-pressed', 'false');
   function scale(x, y) {
     const large = frame.classList.toggle('large');
+    if (large) loading.enlarge(im);
     zoom.textContent = large ? '适应屏幕' : '放大';
     zoom.setAttribute('aria-pressed', String(large));
     if (large) {

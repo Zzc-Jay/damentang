@@ -162,3 +162,5 @@ function fitScene() {
 }
 window.addEventListener('resize', relayout);
 document.fonts.ready.then(relayout);
+// The web reader font first appears after the player leaves the lightweight menu.
+document.fonts.addEventListener('loadingdone', relayout);

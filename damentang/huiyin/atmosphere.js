@@ -305,7 +305,7 @@ const atmosphere = (() => {
     if (!on || !scene || still || typeof Path2D === 'undefined') return stop();
     ctx ||= layer.getContext('2d');
     if (!ctx) return stop();
-    const loaded = scene.load && surface.querySelector('[data-prop="glass"]');
+    const loaded = scene.load && (titlePlate || loading.opening() || surface.querySelector('[data-prop="glass"]'));
     const name = site + (loaded ? '-loaded' : '');
     if (view !== name) {
       // One continuous silhouette avoids double cut-outs where the frame meets the bed.

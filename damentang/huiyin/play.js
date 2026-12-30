@@ -246,7 +246,7 @@ function playFrom(run) {
   s = resumeRun(run);
   if (run.edition !== 3) notice('已保留旧进度。可从章回重读新版剧情。');
   cover.hidden = true;
-  cover.querySelector('.cover-art')?.remove();
+  loading.leaveTitle();
   main.hidden = false;
   imprint.banks();
   modal.close();
@@ -264,13 +264,8 @@ function title() {
   sound.stop();
   clearTimeout(idle);
   main.hidden = true;
-  // Use the actual opening composition, including the cargo, from the title onward.
-  if (!cover.querySelector('.cover-art')) {
-    const art = elem('div', 'cover-art');
-    art.ariaHidden = 'true';
-    art.append(albumWorld('street'));
-    cover.prepend(art);
-  }
+  stage.replaceChildren();
+  loading.title();
   cover.hidden = false;
   $('#start').textContent = s ? (s.finished ? '查看结局' : '继续游戏') : '开始游戏';
   const status = $('#resumeText');
@@ -352,6 +347,7 @@ function ambienceId() {
 // A render starts a new interaction. Never carry a selected tool between rooms.
 function render() {
   motion.clear();
+  const previousFrame = loading.previous();
   s.tool = null;
   inventory.sync();
   const p = page(),
@@ -374,9 +370,8 @@ function render() {
   bg.alt = isPairedMorning(s.page)
     ? '七月十八日清晨，左边是 1998 年的学校，右边是 2018 年饭店的电话。'
     : pictures[p.art];
-  bg.src = url(p.art);
+  bg.src = loading.opening() ? loading.poster() : url(p.art);
   if (p.art !== artId) bg.classList.add('enter');
-  bg.onerror = () => notice('画面未载入。请检查资源或使用离线版。');
   stage.replaceChildren(bg);
   artId = p.art;
   labelScene();
@@ -388,7 +383,8 @@ function render() {
   } else rooms[s.page]();
   $('#eyes').hidden = !stage.querySelector('.hot:not([hidden])');
   $('#guide').hidden = !hints[s.page] || (s.page === 'truth' && !deduction.waiting());
-  drawWorld(inventory.own);
+  if (!loading.opening()) drawWorld(inventory.own);
+  loading.present(previousFrame);
   motion.sync();
   inventory.sync();
   activity();
