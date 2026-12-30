@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#0b1919">
+ <title>大门塘 · 回音</title>
+ <link rel="stylesheet" href="../echo/echo.css">
+ <link rel="stylesheet" href="theme.css">
+ <link rel="stylesheet" href="layout.css">
+ <link rel="stylesheet" href="workshop.css">
+ <link rel="stylesheet" href="casebook.css">
+ <link rel="stylesheet" href="materials.css">
+ <link rel="stylesheet" href="gestures.css">
+ <link rel="stylesheet" href="keepsakes.css">
+ <link rel="stylesheet" href="river.css">
+ <link rel="stylesheet" href="panels.css">
+</head>
+<body>
+ <section role="main" id="cover" aria-label="主菜单">
+  <div class="cover-text">
+   <div class="river"><i></i>湘南<span aria-hidden="true"></span>七月十七<i></i></div>
+   <h1 aria-label="大门塘 · 回音"><b>大门塘</b><span>回音</span></h1>
+   <div class="fish-print" aria-hidden="true"></div>
+   <div class="menu-list">
+    <button id="start"></button>
+    <p id="resumeText"></p>
+    <div class="minor-menu">
+     <button id="chapters" hidden>章回</button>
+     <button id="shelf" hidden>相簿</button>
+     <button id="manual">玩法</button>
+     <button id="prepare">设置</button>
+    </div>
+   </div>
+  </div>
+  <button class="fullscreen" type="button" hidden></button>
+  <div class="edgeband">一九九八<i aria-hidden="true"></i>二〇一八</div>
+ </section>
+ <main hidden>
+  <header>
+   <button class="brand" id="home" aria-label="返回主菜单" title="返回主菜单"><span>大门塘</span><i>回音</i></button>
+   <div class="folio"><span id="leaf"></span><b id="title"></b></div>
+   <nav aria-label="调查工具">
+    <button id="journal" aria-label="手记"></button>
+    <button id="guide" aria-label="提示"></button>
+    <button id="zoom" aria-label="细看"></button>
+    <button id="setup" aria-label="设置"></button>
+   </nav>
+  </header>
+  <section class="canvas" aria-label="场景">
+   <div id="stage"></div><div id="place"></div>
+   <button id="eyes" aria-label="热点提示" title="切换热点提示"></button>
+  </section>
+  <section class="story" aria-label="对话与行动">
+   <div id="voice" aria-live="polite" aria-atomic="true"></div>
+   <div id="actions"></div>
+  </section>
+  <div id="investigation" aria-label="查看物件"></div>
+ </main>
+ <dialog id="modal" aria-labelledby="caption">
+  <form method="dialog"><h2 id="caption"></h2><button class="fullscreen" type="button" hidden></button><button class="x" aria-label="关闭" autofocus>×</button></form>
+  <div id="content"></div>
+ </dialog>
+ <div id="status" role="status" hidden></div>
+ <script src="story.js"></script>
+ <script src="vo.js"></script>
+ <script src="resources.js"></script>
+ <script src="notebook.js"></script>
+ <script src="world.js"></script>
+ <script src="audio.js"></script>
+ <script src="play.js"></script>
+ <script src="imprint.js"></script>
+ <script src="layout.js"></script>
+ <script src="atmosphere.js"></script>
+ <script src="motion.js"></script>
+ <script src="inventory.js"></script>
+ <script src="rooms.js"></script>
+ <script src="photographs.js"></script>
+ <script src="inquiry.js"></script>
+ <script src="deduction.js"></script>
+ <script src="keepsakes.js"></script>
+ <script src="memories.js"></script>
+ <script src="street-map.js"></script>
+ <script src="reader.js"></script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+/* The loupe uses the same brass rim as the loose lens on the cardboard box.
+   Only the postmark goes out of focus. Never blur the wood or move the range control. */
+.postLens {
+  position: absolute;
+  left: 68.6%;
+  top: 20%;
+  width: 23%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  pointer-events: none;
+  color: #633a2b;
+  filter: drop-shadow(0.46cqw 0.91cqw 0.57cqw #16090580);
+}
+.postLens > .sprite {
+  width: 215%;
+  height: 143.34%;
+  left: -0.7%;
+  top: -0.4%;
+  transform-origin: 23.5% 35%;
+  transform: rotate(133deg);
+  filter: saturate(0.78) brightness(0.87);
+}
+.lensField {
+  position: absolute;
+  inset: 3.2%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  white-space: pre;
+  text-align: center;
+  box-shadow:
+    inset 0 0 1.4cqw 0.38cqw #351b0fad,
+    inset 0 0 0 0.21cqw #56432d;
+  background: radial-gradient(ellipse at 20% 2%, #e1dcc1f2, #d3ad82f5 65%, #c69e7ce8);
+  font: 600 2.45cqw/1.48 var(--serif);
+}
+.lensField b {
+  display: grid;
+  place-content: center;
+  width: 83%;
+  aspect-ratio: 1;
+  border: 0.22cqw solid #69412e;
+  border-radius: 50%;
+  outline: 0.09cqw solid #69412e;
+  outline-offset: 0.19cqw;
+}
+.lensField::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(107deg, #cfddde3b 4%, transparent 24%, transparent 79%, #f5edd623 96%);
+}
+.ticket.assigned em {
+  outline: 0.07cqw solid #993629;
+  outline-offset: -0.4cqw;
+  background: #b0533212;
+  border-color: #a1452c;
+}
+.ticket[data-ticket='1'].assigned em {
+  transform: rotate(3deg);
+}
+.ticket[data-ticket='2'].assigned em {
+  transform: rotate(-8deg);
+}
+
+/* Bedside travelling bag. Each child keeps their own half of the paired clothes sprite. */
+.suitcase,
+.slats {
+  position: relative;
+  box-shadow:
+    inset 0 0 16px #040404d6,
+    0 6px 17px #0007;
+  border: 5px solid #624332;
+}
+.suitcase {
+  padding: 7px;
+  outline: 1px dashed #bb976d;
+  outline-offset: -5px;
+  background:
+    repeating-linear-gradient(40deg, #986a5c12 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-40deg, #744a3f18 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse, #523435, #271e1c);
+}
+.suitcase .cell {
+  padding: 0;
+  border: 1px dashed #b69171ae;
+  color: #ffe0b6;
+  background: #261f1a47;
+  border-radius: 3px;
+}
+.suitcase [data-cell='11'] {
+  background: linear-gradient(140deg, #372520, #5a4335);
+  border-style: solid;
+  box-shadow:
+    inset -3px -3px 0 #271d18,
+    inset 1px 1px #9b8463;
+  font-size: clamp(13px, 3.8vw, 16px);
+}
+.suitcase .cell:is(:hover, :focus-visible) {
+  background: #684f42;
+}
+.luggage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  padding: 0;
+  border-color: #462f1e;
+  border-radius: 5px;
+  background: #382524;
+  color: #fff7e8;
+  overflow: hidden;
+  box-shadow: 1px 3px 5px #130a06ad;
+  min-width: 0;
+  min-height: 0;
+}
+.luggage .sprite {
+  filter: saturate(0.79) brightness(0.84) drop-shadow(0 3px 2px #170d07b0);
+}
+.luggage:is(.l0, .l1) .sprite img {
+  width: 201%;
+}
+.luggage.l1 .sprite img {
+  width: 210%;
+  left: -110%;
+}
+.luggage.l2 .sprite img {
+  object-fit: cover;
+  object-position: 50% 84%;
+}
+.luggage .luggageTag {
+  position: relative;
+  display: block;
+  width: 100%;
+  font: 500 clamp(12px, 3.8vw, 16px)/1.55 var(--serif);
+  color: #fff3d9;
+  background: #160e0adc;
+  text-shadow: 0 1px 1px #000;
+  pointer-events: none;
+}
+.luggage:is(:hover, :focus-visible) {
+  border-color: #f8d294;
+}
+.luggage:is(:hover, :focus-visible) .luggageTag {
+  background: #374233f2;
+}
+.luggage:focus-visible,
+.wood .wedge:focus-visible,
+.suitcase .cell:focus-visible {
+  outline: 2px solid #ffdd8e;
+  outline-offset: -3px;
+}
+/* The timber is an unmarked section from the backboard. The pull uses the buckle
+   that the player has just unhooked. Nothing decorative can receive a pointer. */
+.slats {
+  --channel: linear-gradient(90deg, #07040291, transparent 9%, transparent 95%, #130e09b3);
+  background:
+    repeating-linear-gradient(97deg, #7b4f2e0f 0 1px, transparent 1px 4px),
+    var(--channel) 0 0/16.667% 100%,
+    linear-gradient(#0c0704b3, transparent 9%, transparent 94%, #0e0906a1) 0 0/100% 16.667%,
+    radial-gradient(ellipse at 35% 20%, #503525, #261911 80%);
+  gap: 3px;
+  padding: 4px;
+  border-style: ridge;
+  border-color: #906a45;
+  border-radius: 4px;
+}
+.slats::after {
+  position: absolute;
+  content: '';
+  top: 35%;
+  right: 0;
+  width: 5px;
+  height: 13%;
+  background: #bd7642;
+  box-shadow:
+    inset 0 2px #e0a767,
+    inset 0 -3px #59341c,
+    -2px 0 5px #2a1108b0;
+  pointer-events: none;
+}
+.wood {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #593820;
+  border-radius: 3px;
+  box-shadow: 1px 3px 4px #0a0403d6;
+  overflow: hidden;
+}
+.wood .timber {
+  pointer-events: none;
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  width: 735%;
+  height: 690%;
+  left: -362%;
+  top: -160%;
+  filter: saturate(0.78) brightness(0.84);
+}
+.wood:nth-child(odd) .timber {
+  top: -183%;
+}
+.wood.vertical .timber {
+  width: 900%;
+  height: 475%;
+  left: -454%;
+  top: -91%;
+}
+.wood.vertical {
+  flex-direction: column;
+}
+.wood:nth-child(3) .timber {
+  left: -485%;
+}
+.wood:nth-child(6) .timber {
+  transform: scaleX(-1);
+  transform-origin: 55% 50%;
+}
+.wood::before,
+.wood::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  z-index: 1;
+}
+.wood::before {
+  background: #68331b21;
+  box-shadow:
+    inset 0 1px 0 #f3c281ad,
+    inset 2px 0 #b17b45ab,
+    inset -2px -3px #2c1a0dbf,
+    inset 0 0 8px 1px #24120585;
+  border-radius: 3px;
+}
+.wood.bolt::before {
+  background: #8a2318cf;
+}
+.wood.bolt > .sprite {
+  inset: 7% auto auto 35%;
+  width: 30%;
+  height: 86%;
+  z-index: 1;
+  filter: brightness(0.87) drop-shadow(1px 2px 1px #160803);
+}
+.wood.bolt .sprite img {
+  width: 438%;
+  height: 222%;
+  left: -172%;
+  top: -122%;
+}
+.wood:not(.bolt)::after {
+  width: 5px;
+  height: 5px;
+  margin: auto;
+  border-radius: 50%;
+  border: 1px solid #1d1107;
+  box-shadow: 0 1px #c4975e;
+  background: #5b4329;
+}
+.wood .wedge {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  color: #fff2cb;
+  font: 600 clamp(17px, 4.8vw, 23px) Georgia;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  text-shadow:
+    0 1px 2px #0f0602,
+    0 0 5px #241103;
+}
+.wedge:hover,
+.wedge:focus-visible {
+  text-shadow:
+    0 0 4px #fdc05c,
+    0 1px 1px #060402;
+  color: #fffbed;
+}
+
+.discardedWrap,
+.weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.propFlight {
+  position: fixed;
+  display: block;
+  z-index: 12;
+  pointer-events: none;
+  filter: saturate(0.85) drop-shadow(0 5px 4px #07060599);
+}
+.propFlight .sprite > img {
+  object-fit: contain;
+}
+.propFlight .proof {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .acquired {
+    animation: stow 0.55s ease-out;
+  }
+  @keyframes stow {
+    0%,
+    55% {
+      border-color: #efc483;
+      box-shadow: inset 0 0 12px #e8b46642;
+    }
+  }
+}
+body.still *,
+body.still *::before,
+body.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+body.reading main *,
+body.reading main *::before,
+body.reading main *::after,
+#stage.quiet .hot.new i::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* On short landscape screens keep the controls beside the board. */
+@media (orientation: landscape) and (max-height: 660px) and (min-width: 490px) {
+  dialog.workbench:has(.slats, .suitcase, .exposure) {
+    max-height: 97dvh;
+    width: min(96vw, 850px);
+  }
+  .workbench:has(.slats, .suitcase, .exposure) form {
+    padding-block: 1px;
+  }
+  .workbench #content:has(.slats, .suitcase, .exposure) {
+    display: grid;
+    grid-template-columns: min(46vw, 75dvh, 364px) minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    column-gap: 13px;
+    padding: 6px 12px 9px;
+  }
+  .workbench #content :is(.slats, .suitcase, .exposure) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 100%;
+    margin: 0;
+  }
+  .workbench #content:has(.slats, .suitcase, .exposure) .workmsg {
+    align-self: end;
+    font-size: clamp(16px, calc(var(--reading) - 2px), 20px);
+    line-height: 1.52;
+    margin: 0 0 7px;
+  }
+  .workbench #content:has(.slats, .suitcase, .exposure) .tools {
+    align-self: start;
+    margin: 0;
+    gap: 5px;
+  }
+  .workbench #content:has(.slats, .suitcase, .exposure) .tools button {
+    font-size: 15px;
+    min-height: 36px;
+    padding: 3px 6px;
+  }
+  .wood .wedge {
+    font-size: clamp(15px, 4.9dvh, 22px);
+  }
+  .luggage .luggageTag {
+    font-size: 14px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 660px) and (min-width: 490px) {
+  .workbench #content:has(.exposure) {
+    grid-template-columns: min(61vw, 130dvh, 563px) minmax(0, 1fr);
+  }
+  .workbench #content:has(.exposure) .workmsg {
+    align-self: center;
+  }
+  .workbench #content .exposure {
+    grid-row: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 374px), (max-height: 600px) and (orientation: portrait) {
+  dialog.workbench:has(.slats, .suitcase, .exposure) {
+    width: 97vw;
+    max-width: 97vw;
+    max-height: 97dvh;
+  }
+  .workbench:has(.slats, .suitcase, .exposure) form {
+    padding-block: 1px;
+  }
+  .workbench #content:has(.slats, .suitcase, .exposure) {
+    padding: 7px 10px 11px;
+  }
+  .workbench #content :is(.slats, .suitcase, .exposure) {
+    margin: 9px auto;
+  }
+  .workbench #content:has(.slats, .suitcase, .exposure) .workmsg {
+    line-height: 1.43;
+    margin: 2px 0 9px;
+  }
+  .workbench #content:has(.slats, .suitcase) .tools {
+    margin: 6px 0 0;
+  }
+  .workbench #content:has(.slats, .suitcase) .tools button {
+    padding: 3px 5px;
+    min-height: 35px;
+    font-size: 15px;
+  }
+}
